@@ -60,8 +60,8 @@ local function set_layer(name, on) return item_do(name, function(i) obs.obs_scen
 local function layer_on(name) return item_do(name, function(i) return obs.obs_sceneitem_visible(i) end) or false end
 
 -- the page stays loaded all the time, so it can react straight away
-local function tell(event, payload)
-  local src = obs.obs_get_source_by_name(LINEUP)
+local function tell(event, payload, who)
+  local src = obs.obs_get_source_by_name(who or LINEUP)
   if src == nil then return false end
   local cd = obs.calldata_create()
   obs.calldata_set_string(cd, "eventName", event)
@@ -98,6 +98,43 @@ local function banner(start)
   local on = get_note("cz_banner") ~= "off" and not (showing == "lineup" and ticks >= 3) and not (showing == "event" and score_card) -- 3: the line-ups have just covered it
   if on == banner_now and not start then return end
   if start or banner_now ~= nil then banner_now = on set_layer(BANNER, on) end
+end
+
+-- the small scoreboard in the corner: its own layer, under the replay and the line-ups. It is made the first time it is switched on
+local BOARD, covered = "Scoreboard", false
+local function cover()
+  local now = (showing == "lineup" and ticks >= 3) or (showing == "event" and score_card) or false
+  if now ~= covered then covered = now tell("czcover", now and '{"on":true}' or '{"on":false}', BOARD) end
+end
+
+local function board_layer()
+  if set_layer(BOARD, true) then return true end
+  local main = obs.obs_get_source_by_name(MAIN_SCENE)
+  if main == nil then return false end
+  local scene, src = obs.obs_scene_from_source(main), obs.obs_get_source_by_name(BOARD)
+  if src == nil then
+    local st = obs.obs_data_create()
+    obs.obs_data_set_bool(st, "is_local_file", true)
+    obs.obs_data_set_string(st, "local_file", DIR .. "score.html")
+    obs.obs_data_set_int(st, "width", 1920)
+    obs.obs_data_set_int(st, "height", 1080)
+    src = obs.obs_source_create("browser_source", BOARD, st, nil)
+    obs.obs_data_release(st)
+  end
+  local item = src ~= nil and obs.obs_scene_add(scene, src) or nil
+  if item ~= nil then
+    local at = nil
+    for _, name in ipairs({ REPLAY, LINEUP }) do
+      local other = obs.obs_scene_find_source(scene, name)
+      local n = other ~= nil and obs.obs_sceneitem_get_order_position(other)
+      if n and (at == nil or n < at) then at = n end
+    end
+    if at then obs.obs_sceneitem_set_order_position(item, at) end
+    obs.obs_sceneitem_set_locked(item, true) -- it is moved on the website, so a stray drag in OBS can't shift it
+  end
+  if src ~= nil then obs.obs_source_release(src) end
+  obs.obs_source_release(main)
+  return item ~= nil
 end
 
 -- it fades instead of popping in and out
@@ -607,7 +644,7 @@ local function reply(code, kind, body)
 end
 local function send_json(s) return reply(200, "json", s) end
 
-local FILES = { ["/theme.css"] = true, ["/kit.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/board-parts.png"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
+local FILES = { ["/theme.css"] = true, ["/kit.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
   ["/match/data.js"] = true, ["/sw.js"] = true, ["/icon-192.png"] = true, ["/icon-512.png"] = true, ["/icon-mask.png"] = true }
 
 local function file(path)
@@ -628,7 +665,7 @@ local function handle(method, path, query, head, body)
   if method == "GET" then
     if path == "/" then return reply(200, "html", read(DIR .. "panel.html") or "panel.html is missing") end
     if path == "/state" then return send_json(read(MATCH .. "match.json") or "{}") end
-    if path == "/status" then return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"replay":' .. js(get_note("cz_rstate")) .. ',"v":2,"build":' .. cz_update().build .. ',"update":' .. tostring(cz_update().staged) .. ',"banner":' .. tostring(get_note("cz_banner") ~= "off") .. "}") end
+    if path == "/status" then return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"replay":' .. js(get_note("cz_rstate")) .. ',"v":3,"build":' .. cz_update().build .. ',"update":' .. tostring(cz_update().staged) .. ',"banner":' .. tostring(get_note("cz_banner") ~= "off") .. "}") end
     if path == "/lookup" then
       local p = lookup(query:match("who=([^&]*)") or "", query:find("fresh=1", 1, true) ~= nil)
       return send_json('{"state":' .. js(p.state) .. ',"id":' .. js(p.id) .. ',"user":' .. js(p.user) .. ',"name":' .. js(p.name) .. ',"head":' .. js(p.head)
@@ -666,6 +703,15 @@ local function handle(method, path, query, head, body)
   elseif path == "/hide" then
     hide()
     return send_json('{"on":""}')
+  elseif path == "/score" then -- everything the small scoreboard shows
+    local d = obs.obs_data_create_from_json(body)
+    if d == nil then return reply(400, "json", "{}") end
+    local on = obs.obs_data_get_bool(d, "on")
+    obs.obs_data_release(d)
+    if not write(MATCH .. "score.js", "window.SCORE=" .. body .. ";\n") then return reply(500, "json", "{}") end
+    if on and not board_layer() then return send_json('{"why":"The scene called Scene is missing in OBS."}') end
+    tell("czscore", body, BOARD)
+    return send_json("{}")
   elseif path == "/bannershow" then
     note("cz_banner", query == "on=0" and "off" or "")
     banner()
@@ -688,6 +734,7 @@ local function handle(method, path, query, head, body)
       score_card = kind == "score" or kind == "group" -- these cover the middle or all of the screen
       obs.obs_data_release(e)
       banner()
+      cover()
       tell("czevent", ev)
       if query:find("replay=1", 1, true) then note("cz_replay", "now") end
     end
@@ -988,6 +1035,7 @@ end
 local function poll()
   poll_job()
   if banner_now ~= nil then banner() end
+  cover()
   if showing then
     ticks = ticks + 1
     if ticks >= total_ticks then
@@ -998,6 +1046,14 @@ local function poll()
       else hide() end
     end
   end
+end
+
+-- pick up a newer version of a page
+local function refresh(src)
+  local props = obs.obs_source_properties(src)
+  local btn = obs.obs_properties_get(props, "refreshnocache")
+  if btn ~= nil then obs.obs_property_button_clicked(btn, src) end
+  obs.obs_properties_destroy(props)
 end
 
 local function autostart()
@@ -1025,13 +1081,20 @@ local function autostart()
       obs.obs_source_update(src, st)
       obs.obs_source_set_monitoring_type(src, obs.OBS_MONITORING_TYPE_NONE)
     end
-    -- pick up a newer version of the page if this script was reloaded
-    local props = obs.obs_source_properties(src)
-    local btn = obs.obs_properties_get(props, "refreshnocache")
-    if btn ~= nil then obs.obs_property_button_clicked(btn, src) end
-    obs.obs_properties_destroy(props)
+    refresh(src)
     obs.obs_data_release(st)
     obs.obs_source_release(src)
+  end
+  local small = obs.obs_get_source_by_name(BOARD)
+  if small ~= nil then
+    local st = obs.obs_source_get_settings(small)
+    if obs.obs_data_get_string(st, "local_file") ~= DIR .. "score.html" then
+      obs.obs_data_set_string(st, "local_file", DIR .. "score.html")
+      obs.obs_source_update(small, st)
+    end
+    refresh(small)
+    obs.obs_data_release(st)
+    obs.obs_source_release(small)
   end
 end
 
