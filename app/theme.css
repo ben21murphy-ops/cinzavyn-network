@@ -1,0 +1,7 @@
+@font-face{font-family:BC;font-weight:500;src:url(fonts/bc-500.woff2)}
+@font-face{font-family:BC;font-weight:600;src:url(fonts/bc-600.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(fonts/bc-700.woff2)}
+@font-face{font-family:BC;font-weight:800;src:url(fonts/bc-800.woff2)}
+:root{--navy:#0A1C4D;--navy2:#17347F;--navy3:#122B6C;--deep:#06123A;--green:#12B57C;--green2:#0C8F63;--orange:#FF5A14}
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent;overflow:hidden;font-family:BC,"Arial Narrow",Arial,sans-serif;color:#fff}

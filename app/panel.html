@@ -1,0 +1,424 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>cinzavyn Network</title><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#06123A">
+<style>
+@font-face{font-family:BC;font-weight:500;src:url(/fonts/bc-500.woff2)}
+@font-face{font-family:BC;font-weight:600;src:url(/fonts/bc-600.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(/fonts/bc-700.woff2)}
+@font-face{font-family:BC;font-weight:800;src:url(/fonts/bc-800.woff2)}
+:root{--navy:#0A1C4D;--navy2:#17347F;--navy3:#122B6C;--deep:#06123A;--line:#34509F;--soft:#C6D1F0;--green:#12B57C;--orange:#FF5A14;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--navy);color:#fff;font:500 19px/1.25 BC,"Arial Narrow",Arial,sans-serif;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:4px;background:var(--navy2);padding:0 16px;height:44px;font-weight:700;letter-spacing:.5px}
+button:hover{background:#2146A6}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select{background:var(--deep);border:1px solid var(--line);border-radius:4px;height:44px;padding:0 12px;width:100%;min-width:0}
+input::placeholder{color:#8FA0D0}
+label{display:block;font-weight:600;font-size:17px;color:var(--soft);margin-bottom:4px}
+header{position:sticky;top:0;z-index:5;background:var(--deep);border-bottom:4px solid;border-image:linear-gradient(90deg,var(--green) 50%,var(--orange) 50%) 1;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font-size:34px;font-weight:800;letter-spacing:1px;margin-right:auto}
+#live{height:48px;font-size:22px;padding:0 24px;background:var(--green);color:var(--navy)}
+#live:hover{background:#2BCB93}
+#live[aria-pressed=true]{background:var(--orange);color:#fff}
+#msg{font-weight:600;color:var(--soft)}
+.bar{padding:18px 20px 4px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end}
+.bar>div{min-width:0}.bar .grow{flex:1 1 260px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px;padding:16px 20px}
+.team{background:var(--deep);border-top:6px solid var(--c);padding:16px;min-width:0}
+.th{display:grid;grid-template-columns:76px minmax(0,1fr) 84px;gap:12px;align-items:end}
+.badge{width:76px;height:76px;padding:0;background:var(--c);color:var(--ink);font-size:30px;font-weight:800;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.badge.has{background:transparent}.badge img{width:100%;height:100%;object-fit:contain}
+input[type=color]{padding:4px;cursor:pointer}
+.frm{margin:14px 0 4px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+h2{font-size:22px;font-weight:700;margin:16px 0 8px;color:var(--soft)}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.p{background:var(--navy3);min-width:0;display:flex;flex-direction:column}
+.pic{height:172px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.pic img{height:168px;width:269px;object-fit:contain;flex:none}.pic svg{height:146px;width:146px;object-fit:contain}
+.pic .note{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);text-align:center;font-weight:600;font-size:17px}
+.pl{display:flex;background:#fff;height:44px}
+.pl select{width:68px;flex:none;border:0;border-radius:0;background:var(--c);color:var(--ink);font-weight:800;padding:0 4px;text-align:center}
+.pl select option{background:#fff;color:#0A1C4D}
+.pl input{border:0;border-radius:0;background:#fff;color:var(--navy);font-weight:800;font-size:20px;padding:0 8px}
+.pl input::placeholder{color:#5A6A9C;font-weight:600}
+.who{padding:8px}
+.sb{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 78px;gap:6px;margin-bottom:6px;align-items:center}
+.sb .pic{height:44px;background:var(--navy3)}.sb .pic img,.sb .pic svg{height:44px;width:44px;object-fit:cover}.sb .note{display:none}.sb.m{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}
+.sb small{grid-column:2/-1;font-size:16px;color:#FFB08C}.sb small:empty{display:none}
+.who input{height:40px}
+.who input[aria-invalid=true]{border-color:#FF8A57}
+.ft{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chk{display:flex;align-items:center;gap:8px;height:44px;margin:0;font-size:19px;color:#fff;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+@media(max-width:460px){.th{grid-template-columns:60px minmax(0,1fr)}.badge{width:60px;height:60px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}header,.bar,.teams{padding-left:10px;padding-right:10px}.team{padding:10px}}
+nav{display:flex;gap:6px}nav button[aria-pressed=true]{background:#fff;color:var(--navy)}
+[hidden]{display:none!important}
+.kit{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:12px}.kit>div{min-width:0}.kit .f{flex:1 1 130px}.kit p{flex-basis:100%;font-size:17px;color:var(--soft)}.kit p.bad{color:#FFB08C}
+.ex{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;padding:0 8px 8px}.ex input,.ex select{height:40px;padding:0 8px;font-size:17px}
+.ex button{height:40px;padding:0;font-size:17px}.ex button[aria-pressed=true]{background:#fff;color:var(--navy)}
+details{margin-top:16px}summary{cursor:pointer;font-size:20px;font-weight:700;color:var(--soft);padding:6px 0}
+dialog{border:0;padding:0;margin:auto;background:#1F2430;width:min(94vw,calc(86vh*16/9));color:#fff}dialog::backdrop{background:rgba(3,8,26,.8)}
+dialog .v{position:relative;aspect-ratio:16/9;overflow:hidden}dialog iframe{border:0;width:1920px;height:1080px;transform-origin:0 0;position:absolute;left:0;top:0}
+dialog .b{display:flex;gap:10px;align-items:center;padding:10px;background:var(--deep)}dialog .b span{margin-right:auto;color:var(--soft);font-weight:600}
+#tm,#bn,#sk,#bd,#gr{padding:16px 20px}#tm .bar{padding:14px 0 4px}#tm .by,#bn p,#sk p,#bd p,#gr p{color:var(--soft);font-size:17px}#tn,#bn .ast,#sk .ast,#bd .ast,#gr .ast{min-height:24px;margin:10px 0;font-weight:600;color:var(--soft)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:stretch}.slot{background:var(--deep);border:3px solid transparent;padding:10px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}.slot.on{border-color:var(--green)}
+.slot .cr{width:72px;height:72px;padding:6px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#5A6A9C;font-weight:800}.slot img,.tt img{max-width:100%;max-height:100%;object-fit:contain}.slot small{display:block;color:var(--soft);font-size:16px;margin-top:4px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tu,.go{background:var(--green);color:var(--navy);font-size:22px;height:auto;min-height:52px;padding:0 28px}#tu:hover,.go:hover{background:#2BCB93}#tu:disabled{opacity:.45;cursor:default}
+.own{display:flex;gap:12px;align-items:flex-end;background:var(--deep);padding:12px;margin:8px 0}.own[hidden]{display:none}.own .cr{width:72px;height:72px;padding:6px;background:#fff;color:#33437A;font-size:17px;flex:none}.own .cr img{max-width:100%;max-height:100%;object-fit:contain}.own .grow{flex:1}.own .go{font-size:20px;min-height:44px;padding:0 20px}.rm{width:100%;height:34px;font-size:16px;margin-top:4px}.lg{margin-top:12px}.lg button{height:38px;font-size:17px;padding:0 12px}.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.tt{width:100%;height:auto;padding:0 0 10px;background:var(--navy3);overflow:hidden;display:block;text-align:center;line-height:1.15;letter-spacing:0}.tt .cr{height:112px;background:#fff;display:flex;align-items:center;justify-content:center;padding:12px;margin-bottom:8px;color:#8A97BD;font-size:26px;font-weight:800}.tt b{display:block;padding:0 8px;font-size:19px}.tt small{display:block;padding:2px 8px 0;color:var(--soft);font-size:15px;font-weight:500}.tt[aria-pressed=true]{outline:4px solid var(--green);outline-offset:-4px}.mo{text-align:center;margin:16px 0}
+input[type=range]{padding:0;accent-color:var(--green)}
+.atop{display:flex;justify-content:space-between;align-items:center;gap:16px}.atop h2{margin:0}.go:disabled,.al button:disabled,.eside button:disabled,.ebar button:disabled{opacity:.45;cursor:default}
+.al{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:16px}.al.skin,.al.group{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.al>div{background:var(--deep);padding:12px;border:3px solid transparent;min-width:0}.al>div.new{border-color:#fff}.al>div.on{border-color:var(--green)}
+.al img{width:100%;display:block;aspect-ratio:1920/220;background:#2A3A66}.al.skin img{aspect-ratio:16/9}.ath{position:relative}.ath .acn,.al.skin .ath .acn{position:absolute;width:auto;aspect-ratio:auto;background:none;right:3.75%;top:24.5%;height:54.5%}.al.skin .ath .acn{right:2.5%;top:3.6%;height:10.4%}.ath .alg,.al.skin .ath .alg{position:absolute;background:none;aspect-ratio:auto;object-fit:contain;left:35.42%;width:29.16%;top:16.8%;height:68.2%}.al.skin .ath .alg{left:3.54%;width:22.9%;top:21.76%;height:15.74%}.atop{flex-wrap:wrap}@media(max-width:1650px){header{column-gap:10px}header button{padding:0 11px}}.atop .chk{margin-left:auto}.an{margin:10px 0;background:none;border-color:transparent;padding:0 8px;font-weight:700;font-size:20px}.an:hover,.an:focus{border-color:var(--line);background:var(--navy)}.aa{display:flex;flex-wrap:wrap;gap:8px}.aa .go,.ebar .go,.atop .go{height:44px;min-height:44px;font-size:inherit;padding:0 18px}.aa button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.ebar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.ebar .grow{flex:1;min-width:200px}.estage{background:#03081C;padding:14px 0}.estage canvas{display:block;width:100%;touch-action:none;outline-offset:3px}.ath>canvas:first-child{width:100%;display:block;background:#2A3A66}.estage.skin canvas,.estage.group canvas{width:min(100%,calc((100vh - 420px)*16/9));min-width:min(100%,720px);margin:auto}
+.eside{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:16px}.eside h3{margin:0 0 10px;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.erow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.erow>div{width:92px}.erow>.grow{width:auto;flex:1;min-width:150px}.eside .chk input[type=color]{margin-left:10px}.epro>.eo{margin-top:14px;gap:8px 24px}
+.elay button{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:6px;padding:0 10px;overflow:hidden;white-space:nowrap}.elay canvas{flex:none}.elay button[aria-pressed=true]{background:#fff;color:var(--navy)}@media(max-width:800px){.eside{grid-template-columns:1fr}}
+@media(max-width:700px){.pick{grid-template-columns:1fr}}
+#a3{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--navy3);padding:10px 20px;font-weight:600}#a3.bad{background:#5A2318}
+#kd{max-width:620px;width:94vw;background:var(--navy)}.kf{padding:20px}.kf h2{margin:0 0 8px;color:#fff;font-size:28px}.kf ol{padding-left:22px;margin:12px 0}.kf li{margin:6px 0}.kf a{color:#8FE3C4}.kf .w{margin-top:10px;color:var(--soft);font-size:17px}.kf .e{color:#FFB08C;min-height:24px}
+#rep[aria-pressed=true]{background:var(--orange)}header button{height:48px}header>button:disabled{opacity:.6;cursor:default}
+#mt{padding:16px 20px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:center;background:var(--deep);padding:14px 20px}
+.sc .n{font-weight:800;font-size:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .n:first-child{text-align:right}
+.sc .m{display:flex;align-items:center;gap:8px}.sc output{font-weight:800;font-size:54px;min-width:56px;text-align:center}.sc button{padding:0;width:44px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}.act button{height:52px;font-size:21px}.act button[aria-pressed=true]{background:#fff;color:var(--navy)}
+#tip{font-weight:600;font-size:21px;margin:8px 0 12px}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pk section{background:var(--deep);border-top:6px solid var(--c);padding:12px}
+.pk .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.pk .l button{height:auto;padding:0 0 8px;background:var(--navy3);overflow:hidden;font-size:18px;line-height:1.1}
+.pk .l button:hover{background:#2146A6}.pk .l button[aria-pressed=true]{outline:4px solid #fff;outline-offset:-4px}
+.pk .l img,.pk .l svg{display:block;height:92px;width:100%;object-fit:cover;margin-bottom:6px}
+.pk .l span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+#log{margin:8px 0 0;padding:0;list-style:none;color:var(--soft)}#log li{padding:4px 0}
+@media(max-width:700px){.pk{grid-template-columns:1fr}.sc{gap:8px;padding:10px}.sc .n{font-size:22px}}
+.al.board{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}.al.board .ath>img:first-child{aspect-ratio:7/3}.smp{position:absolute;inset:0;width:100%;height:100%}.al.board .ath .acn{right:2.4%;top:2.8%;height:11.7%}.al.board .ath .alg{left:42.14%;width:15.7%;top:67.2%;height:21%}.estage.board canvas{width:min(100%,calc((100vh - 420px)*7/3));min-width:min(100%,720px);margin:auto}
+.pick.gp{display:block}.gh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.gh b{font-size:24px;margin-right:auto}.gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.gs .slot{grid-template-columns:52px minmax(0,1fr);padding:8px}.gs .cr{width:52px;height:52px;padding:4px}
+.gset{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gset>.go{height:44px;min-height:44px;font-size:inherit;padding:0 18px}.gset button[aria-pressed=true],.gv button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.gform{background:var(--deep);padding:14px;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 16px;align-items:end}.gform .w2{grid-column:span 2}.gform .aa{grid-column:1/-1}@media(max-width:520px){.gform .w2{grid-column:auto}}
+.gtop{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:20px;margin-top:14px;align-items:start}.gtop canvas{width:100%;display:block;background:#03081C}.gv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.gs2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gs2 .go{min-height:52px}.gs2 .go[aria-pressed=true]{background:var(--orange);color:#fff}@media(max-width:900px){.gtop{grid-template-columns:1fr}}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px;margin-top:18px}.gc{background:var(--deep);padding:12px;min-width:0;border:3px solid transparent}.gc.on{border-color:#fff}.gc h3{font-size:22px;margin:0}.gch{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gch h3{margin-right:auto}
+.gr{display:grid;grid-template-columns:26px 42px minmax(0,1fr) 54px 62px 62px;gap:6px;align-items:center;margin-bottom:6px;text-align:center}.gr>input{height:42px;padding:0 6px;text-align:center}.gr>input.gn{text-align:left;padding:0 10px;font-weight:700}.gr .q{background:#25E06C;color:#06123A}.gr>span{height:42px;line-height:42px;font-weight:700;border-radius:4px}.gr.hd{color:var(--soft);font-weight:600;margin:0}.gr.hd span{height:24px;line-height:24px}.gcr{width:42px;height:42px;padding:3px;background:#fff;border-radius:4px;color:#33437A;font-size:20px;display:flex;align-items:center;justify-content:center;overflow:hidden}.gcr:hover{background:#DCE4FA}.gcr img{max-width:100%;max-height:100%;object-fit:contain}
+.gres{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px minmax(0,1fr) auto;gap:6px;margin-top:10px}.gres input{text-align:center;padding:0 4px}.gres select{padding:0 6px}.glog{list-style:none;padding:0;margin:8px 0 0;color:var(--soft)}.glog li{display:flex;align-items:center;gap:8px;padding:3px 0}.glog button{height:32px;font-size:16px;padding:0 10px;margin-left:auto}
+#upd{margin:0;padding:8px 20px;background:#12B57C;color:#06123A;font-weight:700}
+@media(max-width:1900px){header nav button{padding:0 12px}}@media(max-width:1780px){h1{font-size:24px;letter-spacing:0}header{column-gap:8px;padding-left:14px;padding-right:14px}header nav{gap:4px}header button,header nav button{padding:0 9px;font-size:17px;letter-spacing:0}#live{font-size:18px;padding:0 14px}#msg{font-size:16px}}
+.gr input::-webkit-inner-spin-button,.gr input::-webkit-outer-spin-button{appearance:none;margin:0}.gr input{appearance:textfield}
+</style></head><body>
+<header><h1>cinzavyn Network</h1><nav aria-label="Pages"><button id="t1" aria-pressed="true">Line-ups</button><button id="t3" aria-pressed="false">Teams</button><button id="t7" aria-pressed="false">Groups</button><button id="t2" aria-pressed="false">Match</button><button id="t4" aria-pressed="false">Banners</button><button id="t5" aria-pressed="false">Replays</button><button id="t6" aria-pressed="false">Full time board</button></nav><span id="msg" role="status"></span><button id="prev">Preview</button><button id="bon" hidden>Hide banner</button><button id="rep" aria-pressed="false">Instant replay</button><button id="live" aria-pressed="false">Show line-ups</button></header><p id="upd" hidden role="status">A new version is ready. Close OBS and open it again when you’re not live.</p>
+<div id="a3" hidden><span></span><button id="a3b">Set it up</button></div>
+<dialog id="kd" aria-labelledby="kdh"><form method="dialog" class="kf"><h2 id="kdh">Real 3D avatars</h2>
+<p>Roblox only gives out 3D hair, hats and heads with a free key from your own account. You do this once.</p>
+<ol><li>Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noreferrer">Roblox Creator Dashboard, API keys</a> and log in.</li><li>Press <b>Create API Key</b> and give it any name.</li><li>Under Access Permissions, pick <b>legacy-asset</b> (or Legacy Assets) and turn on <b>manage</b>. Add nothing else.</li><li>Press <b>Save &amp; Generate Key</b>, then copy the key and paste it here.</li></ol>
+<label for="ki">Key</label><input id="ki" type="password" autocomplete="off" spellcheck="false">
+<p class="w">Treat it like a password. It’s saved only on this PC, in the OBS folder, and is sent only to Roblox. Don’t show it on stream or send it to anyone.</p><p class="e" role="status"></p>
+<div class="act"><button id="ks" type="button">Save key</button><button id="kr" type="button">Remove key</button><button value="x">Close</button></div></form></dialog>
+<div id="lu"><div class="bar">
+ <div><label id="lsz">Team size</label><div class="seg" id="size" role="group" aria-labelledby="lsz"></div></div>
+ <div class="grow"><label for="title">Match title</label><input id="title" maxlength="60" placeholder="League match, week 4"></div>
+ <div class="grow"><label for="venue">Venue</label><input id="venue" maxlength="40" placeholder="Stadium name"></div>
+ <div style="width:140px"><label for="secs">Seconds per line</label><input id="secs" type="number" min="3" max="12"></div>
+ <div style="width:140px"><label for="sheet">Formation seconds</label><input id="sheet" type="number" min="4" max="20"></div>
+ <label class="chk"><input type="checkbox" id="rev">Away team goes attack first</label>
+ <div><button id="swap">Swap home and away</button></div>
+</div>
+<main class="teams" id="teams"></main></div>
+<div id="tm" hidden>
+ <div class="pick" role="group" aria-label="Chosen teams"></div>
+ <div class="bar"><div class="grow"><label for="ts">Search every team</label><input id="ts" type="search" autocomplete="off" spellcheck="false" placeholder="Team name, like Flamengo"></div>
+ <div style="width:260px"><label for="tc">Country</label><select id="tc"></select></div><div><button id="ca">Add your own team</button></div></div>
+ <form class="own" id="cf" hidden><button type="button" class="cr" id="cl" aria-label="Choose the logo">Logo</button><div class="grow"><label for="cn">Team name</label><input id="cn" maxlength="40" autocomplete="off"></div><button class="go">Save team</button><button type="button" id="cx">Cancel</button></form>
+ <div class="seg lg" id="tl" role="group" aria-label="League"></div>
+ <p id="tn" role="status"></p><div class="tg" id="tg"></div><div class="mo"><button id="tmore" hidden>Show more</button></div>
+ <p class="by">Club lists from Wikidata, crests from Wikipedia, futsal logos from lnfoficial.com.br. The crests belong to the clubs.</p>
+</div>
+<div id="bn" hidden></div><div id="sk" hidden></div><div id="bd" hidden></div><div id="gr" hidden></div>
+<div id="mt" hidden>
+ <div class="sc"><div class="n" id="nh"></div><div class="m"><button id="hm" aria-label="Home score down">&minus;</button><output id="sh">0</output><button id="hp" aria-label="Home score up">+</button><span aria-hidden="true">&ndash;</span><button id="am" aria-label="Away score down">&minus;</button><output id="sa">0</output><button id="ap" aria-label="Away score up">+</button></div><div class="n" id="na"></div></div>
+ <div class="act" id="acts" role="group" aria-label="What happened"></div>
+ <div id="tip" role="status"></div>
+ <div class="pk" id="pk"></div>
+ <div class="act"><button data-s="Score">Show score</button><button data-s="Half time">Half time</button><button data-s="Full time">Full time</button><button id="off">Take graphic off</button><button id="undo">Undo last</button><button id="nm">New match</button></div>
+ <label class="chk"><input type="checkbox" id="ar">Play a replay after every goal graphic</label>
+ <ol id="log" aria-label="What has happened"></ol>
+</div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" class="sr" tabindex="-1" aria-label="Team badge file">
+<dialog id="pv" aria-label="Preview"><div class="v"></div><div class="b"><span>Only you can see this. It isn’t on stream.</span><button id="pa">Play again</button><button id="pc">Close</button></div></dialog>
+<script src="/three.js"></script><script src="/flags.js"></script><script src="/poses.js"></script><script src="/kit.js"></script><script src="/fzstd.js"></script><script src="/avatar.js"></script><script src="/teams.js"></script><script src="/art.js"></script><script src="/groups.js"></script><script src="/gtab.js"></script>
+<script>
+const FORMS={5:['1-2-1','2-1-1','2-2','1-1-2','3-1'],6:['2-2-1','2-1-2','3-1-1','1-3-1','2-1-1-1'],7:['2-3-1','3-2-1','2-2-2','3-1-2','2-1-2-1','3-1-1-1'],8:['3-3-1','2-4-1','3-2-2','2-3-2','3-1-2-1'],11:['4-2-3-1','4-1-4-1','4-3-3','4-4-2','4-2-2-2','4-1-2-1-2','3-5-2','3-4-3','3-4-2-1','5-3-2','5-4-1']};
+const POS={GK:['GK'],DEF:['CB','LB','RB','LWB','RWB','SW','FIXO'],MID:['CM','CDM','CAM','LM','RM','ALA','LW','RW'],ATT:['ST','LW','RW','CF','PIV']};
+const DEFAULT={DEF:{1:['CB'],2:['CB','CB'],3:['LB','CB','RB'],4:['LB','CB','CB','RB'],5:['LWB','CB','CB','CB','RWB']},
+ MID:{1:['CM'],2:['CM','CM'],3:['CM','CM','CM'],4:['LM','CM','CM','RM'],5:['LM','CM','CAM','CM','RM']},
+ LOW:{1:['CDM'],2:['CDM','CDM'],3:['CM','CDM','CM'],4:['LM','CM','CM','RM']},HIGH:{1:['CAM'],2:['CAM','CAM'],3:['LM','CAM','RM'],4:['LM','CM','CM','RM']},
+ ATT:{1:['ST'],2:['ST','ST'],3:['LW','ST','RW']}};
+const NAME={GK:'Goalkeeper',DEF:'Defenders',MID:'Midfielders',ATT:'Forwards'};
+// shirt numbers people expect for a position; used until a number is typed in
+const NUMS={GK:[1],RB:[2],RWB:[2],LB:[3],LWB:[3],CB:[4,5,6],SW:[5,4],FIXO:[4,5],CDM:[6,4,8],CM:[8,6,10],CAM:[10,8],LM:[11,7],RM:[7,11],ALA:[7,11],LW:[11,7],RW:[7,11],ST:[9,10],CF:[9,10],PIV:[9,10]};
+const $=s=>document.querySelector(s),api=(p,o={})=>fetch(p,{...o,headers:{'X-Cinzavyn':'1'},signal:AbortSignal.timeout(o.ms||6000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const blank=()=>Array.from({length:11},()=>one());
+const one=()=>({who:'',id:'',user:'',name:'',img:'',state:'',pos:'',head:'',skin:{},shirt:'',pants:'',key:'',num:'',pose:'',flag:'',cap:false,items:null}),bench=()=>Array.from({length:7},one);
+const team=(c,g)=>({name:'',short:'',color:c,gk:g,badge:'',form:'2-3-1',kit:'ids',shorts:'#FFFFFF',ids:{s:'',p:'',gs:'',gp:''},players:blank(),subs:bench(),manager:one()});
+let S={size:7,title:'',venue:'',secs:4,sheet:8,reverse:false,home:team('#12B57C','#FF5A14'),away:team('#FF5A14','#12B57C'),score:[0,0],log:[],auto:false},live='',saveT,timers=new Map;
+const ink=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.3?'#0A1C4D':'#FFFFFF'};
+const short=T=>(T.short||T.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)).toUpperCase();
+// '4-2-3-1' -> one slot per player: which line, group and usual position. Every number is a line of its own.
+function slots(T){const n=T.form.split('-').map(Number),out=[{i:0,g:'GK',d:'GK',line:0}],last=n.length-1;let i=1;
+ n.forEach((c,l)=>{const g=l==0?'DEF':l==last?'ATT':'MID',D=g!='MID'||n.length==3?DEFAULT[g]:l==1?DEFAULT.LOW:l==last-1?DEFAULT.HIGH:DEFAULT.MID;for(let k=0;k<c;k++)out.push({i:i++,g,line:l+1,k,of:c,d:(D[c]||DEFAULT.MID[c])[k]})});return out}
+function numbers(T){const used=new Set,out={},ss=slots(T);for(const s of ss)if(T.players[s.i].num)used.add(+(out[s.i]=T.players[s.i].num));
+ for(const s of ss)if(!out[s.i]){const w=(NUMS[T.players[s.i].pos||s.d]||[]).concat([...Array(40).keys()].map(x=>x+2));used.add(out[s.i]=w.find(x=>!used.has(x)))}return out}
+// keepers hold their hands out, a lone striker points, and nobody in a line shares a pose
+function autoPose(s){if(s.g=='GK')return'gk';if(s.of==1)return s.g=='ATT'?'point':s.line%2?'cross':'behind';
+ const L={DEF:['cross','behind','chest','point','lookup'],MID:['behind','point','cross','lookup','chest'],ATT:['point','muscle','armup','boxing','lean']}[s.g];return L[(s.k+(s.g=='MID'?s.line-2:0))%5]}
+const SIL='<svg viewBox="60 20 300 380" aria-hidden="true"><g fill="#2B4A9C"><rect x="176" y="34" width="68" height="66" rx="16"/><rect x="146" y="106" width="128" height="134" rx="6"/><rect x="80" y="106" width="60" height="134" rx="8"/><rect x="280" y="106" width="60" height="134" rx="8"/><rect x="146" y="246" width="61" height="140" rx="6"/><rect x="213" y="246" width="61" height="140" rx="6"/></g></svg>';
+function say(t){$('#msg').textContent=t}
+function save(){clearTimeout(saveT);saveT=setTimeout(push,250)}
+async function push(){clearTimeout(saveT);saveT=0;
+ const out=T=>({name:T.name||(T==S.home?'Home':'Away'),short:short(T)||(T==S.home?'HOM':'AWY'),badge:T.badge,color:T.color,gk:T.gk,form:T.form,
+  manager:T.manager.name||T.manager.user||T.manager.who,managerImg:T.manager.img,
+  players:(N=>slots(T).map(s=>({s,p:T.players[s.i]})).filter(({p})=>p.who||p.name).map(({s,p})=>({pos:p.pos||s.d,group:s.g,line:s.line,k:s.k||0,of:s.of||1,num:N[s.i],flag:p.flag,cap:p.cap,name:p.name||p.user||p.who,user:p.user,img:p.img})))(numbers(T))});
+ const m={title:S.title,venue:S.venue,secs:S.secs,cardSecs:4,sheetSecs:S.sheet,reverseAway:S.reverse,theme:window.Art&&Art.look?Art.look():null,board:S.board||null,home:out(S.home),away:out(S.away)};
+ let secs=0;for(const T of[m.home,m.away]){const g=new Set(T.players.map(p=>p.line)).size;if(g)secs+=g*(S.secs+.2)+S.sheet+6.8}
+ if(secs)secs+=1;
+ try{await api('/state',{method:'POST',body:JSON.stringify(S)+'\n'+secs.toFixed(1)+'\n'+JSON.stringify(m)});count()}catch{say('Not saved. Is OBS open?')}}
+function count(){const c=T=>slots(T).filter(s=>T.players[s.i].who&&T.players[s.i].state!='missing').length;const bad=[S.home,S.away].flatMap(T=>slots(T).map(s=>T.players[s.i])).filter(p=>p.who&&p.state=='missing').length;say(`Saved. Home ${c(S.home)}/${S.size}, away ${c(S.away)}/${S.size}${bad?`. ${bad} not found`:''}`)}
+let busyUntil=0;
+function setLive(v){if(v!='event')window.gLive=null;if(live&&!v&&/ on\.$/.test($('#msg').textContent))say('');live=v;const b=$('#live'),on=v=='lineup';b.setAttribute('aria-pressed',on);b.textContent=on?'Take line-ups off':'Show line-ups';$('#off').disabled=v!='event'}
+function find(p,box,fresh,keepName){ // look the player up, then fill in the avatar and name
+ clearTimeout(timers.get(p));const who=p.who.trim().replace(/^@/,'');
+ const same=()=>p.who.trim().replace(/^@/,'')==who;
+ Object.assign(p,{img:'',key:'',want:'',back:'',bkey:'',state:who?'wait':''});draw(p,box);
+ if(!who){Object.assign(p,{id:'',user:'',name:'',head:'',key:''});draw(p,box);save();return}
+ let first=true,tries=0;
+ const ask=async()=>{if(!same())return;
+  let r;try{r=await api(`/lookup?who=${encodeURIComponent(who)}${fresh&&first?'&fresh=1':''}`)}catch{r={state:++tries>3?'error':'wait'}}
+  first=false;if(!same())return;
+  if(r.state=='wait'){timers.set(p,setTimeout(ask,350));return}
+  p.state=r.state;if(r.state=='ok'){Object.assign(p,{id:r.id,user:r.user,name:keepName||r.name,head:r.head,skin:r.skin,shirt:r.shirt,pants:r.pants,items:r.items||null,key:''});const o=drawn.get(p);if(o)dress(o.T,p,o.opt(),o.redraw)}
+  else Object.assign(p,{id:'',user:'',name:''});
+  draw(p,box);save()};
+ timers.set(p,setTimeout(ask,fresh?0:500))}
+function draw(p,b){
+ const pic=b.querySelector('.pic'),note=p.state=='wait'?'Finding player...':p.state=='ok'&&p.id&&!p.img&&drawn.has(p)?'Putting the kit on...':p.state=='missing'?'No player with that ID or username':p.state=='error'?'Roblox didn’t answer. Try again in a minute.':'';
+ pic.innerHTML=p.img?'':SIL;
+ if(p.img){const i=new Image();i.alt='';i.src='/'+p.img;i.onerror=()=>pic.innerHTML=SIL;pic.append(i)}
+ if(note){const n=document.createElement('div');n.className='note';n.textContent=note;pic.append(n);const s=pic.querySelector('svg');if(s)s.style.opacity=.35}
+ const n=b.querySelector('.nm');if(document.activeElement!=n)n.value=p.name;
+ b.querySelector('.who input').setAttribute('aria-invalid',p.state=='missing');const e=b.querySelector('small');if(e)e.textContent=note}
+function card(T,s){
+ const p=T.players[s.i],b=document.createElement('div');b.className='p';const label=`${T==S.home?'Home':'Away'} ${NAME[s.g].toLowerCase()} ${s.i+1}`;
+ b.innerHTML=`<div class="pic"></div><div class="pl"><select aria-label="${label} position"></select><input class="nm" maxlength="24" placeholder="Name" aria-label="${label} name"></div><div class="who"><input placeholder="ID or username" autocomplete="off" spellcheck="false" maxlength="25" aria-label="${label} Roblox ID or username"></div><div class="ex"><input class="no" inputmode="numeric" maxlength="2" aria-label="${label} shirt number" title="Shirt number"><select class="po" aria-label="${label} pose"><option value="">Auto pose</option>${Object.entries(Kit.POSES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><button class="ca" aria-label="${label} captain" title="Captain">C</button><select class="fg" aria-label="${label} flag"><option value="">No flag</option>${FLAGOPT}</select></div>`;
+ const no=b.querySelector('.no'),po=b.querySelector('.po'),fg=b.querySelector('.fg'),ca=b.querySelector('.ca'),nums=()=>{const N=numbers(T);for(const[q,o]of drawn)if(o.T==T&&o.slot)o.box.querySelector('.no').placeholder=N[o.slot.i]};
+ no.value=p.num;no.oninput=()=>{p.num=no.value.replace(/\D/g,'');no.value=p.num;nums();save()};if(!Kit.POSES[p.pose])p.pose='';po.value=p.pose;po.onchange=()=>{p.pose=po.value;save();dress(T,p,opt(),()=>draw(p,b))};fg.value=p.flag;fg.onchange=()=>{p.flag=fg.value;save()};
+ ca.setAttribute('aria-pressed',!!p.cap);ca.onclick=()=>{const v=!p.cap;T.players.forEach(q=>q.cap=false);p.cap=v;b.closest('.sl').querySelectorAll('.ca').forEach(x=>x.setAttribute('aria-pressed',x==ca&&v));save()};
+ const opt=()=>({gk:s.g=='GK',pose:Kit.POSES[p.pose]?p.pose:autoPose(s)});
+ const se=b.querySelector('select');se.innerHTML=POS[s.g].map(x=>`<option>${x}</option>`).join('');se.value=p.pos&&POS[s.g].includes(p.pos)?p.pos:(p.pos='',s.d);
+ se.onchange=()=>{p.pos=se.value==s.d?'':se.value;nums();save()};
+ const w=b.querySelector('.who input');w.value=p.who;w.oninput=()=>{p.who=w.value.trim();find(p,b)};
+ const n=b.querySelector('.nm');n.oninput=()=>{p.name=n.value;save()};
+ reg(T,p,b,opt,s);queueMicrotask(nums);return b}
+const FLAGOPT=Object.entries(FLAGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+// players saved by an older version, or never finished, are looked up again
+function reg(T,p,b,opt,slot){const redraw=()=>draw(p,b);drawn.set(p,{T,opt,redraw,box:b,slot});draw(p,b);if(p.who&&p.state!='missing'&&(p.state!='ok'||!p.head||(K3.on&&!p.items)))find(p,b,false,p.name);else dress(T,p,opt(),redraw)}
+function small(p,label,tag,T){ // a substitute or the manager: one line
+ const b=document.createElement('div');b.className='sb'+(tag?'':' m');
+ b.innerHTML=`<div class="pic"></div><div class="who" style="padding:0"><input placeholder="ID or username" autocomplete="off" spellcheck="false" maxlength="25" aria-label="${label} Roblox ID or username"></div><input class="nm" maxlength="24" placeholder="Name" aria-label="${label} name">${tag?`<select aria-label="${label} position"><option value="">Any</option>${['GK','DEF','MID','ATT'].map(x=>`<option>${x}</option>`).join('')}</select>`:''}<small></small>`;
+ const w=b.querySelector('.who input'),n=b.querySelector('.nm'),se=b.querySelector('select');w.value=p.who;
+ w.oninput=()=>{p.who=w.value.trim();find(p,b)};n.oninput=()=>{p.name=n.value;save()};if(se){se.value=p.pos;se.onchange=()=>{p.pos=se.value;save();dress(T,p,{gk:p.pos=='GK',pose:'stand'},()=>draw(p,b))}}
+ reg(T,p,b,()=>tag?{gk:p.pos=='GK',pose:'stand'}:{own:true,pose:'cross'});return b}
+function teamEl(k){
+ const T=S[k],e=document.createElement('section');e.className='team';e.dataset.k=k;e.setAttribute('aria-label',k=='home'?'Home team':'Away team');
+ const paint=()=>{e.style.setProperty('--c',T.color);e.style.setProperty('--ink',ink(T.color));const b=e.querySelector('.badge');b.classList.toggle('has',!!T.badge);b.replaceChildren(T.badge?Object.assign(new Image(),{src:'/'+T.badge,alt:''}):short(T)||'+')};
+ e.innerHTML=`<div class="th"><button class="badge" aria-label="Choose ${k} team badge" title="Choose badge"></button><div><label for="${k}n">${k=='home'?'Home':'Away'} team name</label><input id="${k}n" maxlength="40"></div><div><label for="${k}s">Short</label><input id="${k}s" maxlength="4"></div></div>
+ <div class="frm"><div class="seg fm" role="group" aria-label="Formation"></div></div><div class="kit"><div><label>Kit</label><div class="seg kt" role="group" aria-label="Which kit"></div></div><div class="f"><label for="${k}si">Shirt ID</label><input id="${k}si" autocomplete="off" spellcheck="false" placeholder="ID or link"></div><div class="f"><label for="${k}pi">Pants ID</label><input id="${k}pi" autocomplete="off" spellcheck="false" placeholder="ID or link"></div><p role="status"></p></div><div class="sl"></div><h2>Manager</h2><div class="mn"></div><details><summary>Bench (only for the Match tab)</summary><div class="su"></div></details><div class="kit"><div><label for="${k}c">Graphics colour</label><input id="${k}c" type="color" style="width:90px" title="Picked from the shirt. Change it here if you want another one."></div><label class="chk"><input type="checkbox" class="ow">Players wear their own Roblox clothes</label></div><div class="ft"><button class="re">Refresh avatars</button><button class="nb">Remove badge</button><button class="cl">Clear players</button></div>`;
+ const q=s=>e.querySelector(s),nm=q(`#${k}n`),sh=q(`#${k}s`),co=q(`#${k}c`),si=q(`#${k}si`),pi=q(`#${k}pi`),ow=q('.ow');let gkKit=false;
+ nm.value=T.name;sh.value=T.short;co.value=T.color;ow.checked=T.kit=='own';ow.onchange=()=>{T.kit=ow.checked?'own':'ids';kits();save();dressAll(T)};let lt;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>dressAll(T),300)};
+ nm.oninput=()=>{T.name=nm.value;follow(T);paint();save()};sh.oninput=()=>{T.short=sh.value;paint();save()};co.oninput=()=>{T.color=co.value;paint();save();later()};
+ q('.badge').onclick=()=>{const f=$('#file');f.value='';f.onchange=async()=>{const x=f.files[0];if(!x)return;const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[x.type];
+  if(!ext||x.size>7e6)return say('Use a PNG, JPG or WebP badge under 7 MB.');
+  try{const o=S[k=='home'?'away':'home'],fk=(o.badge||'').includes(k+'-badge')?(k=='home'?'away':'home'):k;T.badge=(await api(`/badge?team=${fk}&ext=${ext}`,{method:'POST',body:x})).url;paint();save();later();keepFrom(T,x)}catch{say('Badge not saved. Is OBS open?')}};f.click()};
+ q('.nb').onclick=()=>{T.badge='';paint();save();later()};
+ const cl=q('.cl');cl.onclick=()=>{if(cl.dataset.sure){T.players=blank();T.subs=bench();T.manager=one();render();save()}else{cl.dataset.sure=1;cl.textContent='Press again to clear';setTimeout(()=>{delete cl.dataset.sure;cl.textContent='Clear players'},3000)}};
+ const list=()=>{const sl=q('.sl');T.players.forEach(p=>drawn.delete(p));sl.replaceChildren();const ss=slots(T);
+  q('.fm').replaceChildren(...FORMS[S.size].map(f=>{const b=document.createElement('button');b.textContent=f;b.setAttribute('aria-pressed',f==T.form);b.onclick=()=>{T.form=f;T.players.forEach(p=>p.pos='');list();save();[...q('.fm').children].find(x=>x.textContent==f).focus()};return b}));
+  for(let l=0;l<=ss[ss.length-1].line;l++){const L=ss.filter(s=>s.line==l),g=L[0].g;const h=document.createElement('h2'),r=document.createElement('div');h.textContent=NAME[g];r.className='row';r.append(...L.map(s=>card(T,s)));sl.append(h,r)}};
+ q('.re').onclick=()=>{[...e.querySelectorAll('.p')].forEach((b,i)=>{const p=T.players[slots(T)[i].i];if(p.who)find(p,b,true)})};
+ const who=k=='home'?'Home':'Away';q('.su').append(...T.subs.map((p,i)=>small(p,`${who} substitute ${i+1}`,true,T)));q('.mn').append(small(T.manager,`${who} manager`,false,T));
+ const kits=()=>{q('.kt').replaceChildren(...[['Team kit',false],['GK kit',true]].map(([t,g])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',gkKit==g);b.onclick=()=>{gkKit=g;kits();[...q('.kt').children].find(x=>x.textContent==t).focus()};return b}));
+  si.value=T.ids[gkKit?'gs':'s'];pi.value=T.ids[gkKit?'gp':'p'];kitNote(T,'',e,gkKit)};
+ const typed=(i,f)=>{let t;i.oninput=()=>{clearTimeout(t);const g=gkKit,key=(g?'g':'')+f,id=idOf(i.value);t=setTimeout(async()=>{
+   if(T.ids[key]==id)return;T.ids[key]=id;save();if(!id){kitNote(T,'',e,gkKit);dressAll(T);return}
+   kitNote(T,f=='s'?'Getting the shirt...':'Getting the pants...',e,g,1);
+   try{const tex=await garment(id,f=='s'?'shirt':'pants');if(T.ids[key]!=id)return;if(f=='s'&&!g){T.color=Kit.mainColour(tex.torso)||T.color;co.value=T.color;paint()}T.kit='ids';ow.checked=false;kitNote(T,'',e,gkKit);save();dressAll(T)}catch(x){if(T.ids[key]==id)kitNote(T,x.message,e,g)}},500)}};typed(si,'s');typed(pi,'p');
+ paint();kits();list();return e}
+function render(){
+ drawn.clear();
+ $('#size').replaceChildren(...Object.keys(FORMS).map(n=>{const b=document.createElement('button');b.textContent=`${n}v${n}`;b.setAttribute('aria-pressed',n==S.size);
+  b.onclick=()=>{S.size=+n;for(const T of[S.home,S.away]){T.form=FORMS[n][0];T.players.forEach(p=>p.pos='')}render();save();[...$('#size').children].find(x=>x.textContent==`${n}v${n}`).focus()};return b}));
+ $('#title').value=S.title;$('#venue').value=S.venue;$('#sheet').value=S.sheet;$('#secs').value=S.secs;$('#rev').checked=S.reverse;
+ $('#teams').replaceChildren(teamEl('home'),teamEl('away'))}
+$('#title').oninput=e=>{S.title=e.target.value;save()};
+$('#venue').oninput=e=>{S.venue=e.target.value;save()};
+$('#sheet').onchange=e=>{S.sheet=Math.min(20,Math.max(4,Math.round(+e.target.value)||8));e.target.value=S.sheet;save()};
+$('#secs').onchange=e=>{S.secs=Math.min(12,Math.max(3,Math.round(+e.target.value)||4));e.target.value=S.secs;save()};
+$('#rev').onchange=e=>{S.reverse=e.target.checked;save()};
+$('#swap').onclick=()=>{[S.home,S.away]=[S.away,S.home];render();save()};
+$('#live').onclick=async()=>{const on=live=='lineup';S.home.fresh=S.away.fresh=false;busyUntil=Date.now()+1500;setLive(on?'':'lineup');say(on?'Line-ups off.':'Line-ups on.');
+ try{if(!on&&saveT)await push();const r=await api(on?'/hide':'/show',{method:'POST'});setLive(r.on);if(r.why)say(r.why)}catch{setLive('');say('Can’t reach OBS. Is it open?')}};
+// a new version starts with OBS. A page that was still open from before loads itself again, unless something is being edited
+let build0=null;function version(r){$('#upd').hidden=!r.update;if(r.build==null)return;$('h1').title='Version '+r.build;if(build0==null)build0=r.build;else if(r.build!=build0&&!(window.Art&&['banner','skin','board','group'].some(k=>Art.dirty&&Art.dirty(k))))location.reload()}
+setInterval(async()=>{if(Date.now()<busyUntil)return;try{const r=await api('/status');if(Date.now()>=busyUntil)setLive(r.on);setRep(r.replay);setBan(r.banner);version(r)}catch{say('Can’t reach OBS. Is it open?')}},1500);
+/* ---- replay button, preview, app */
+/* the banner at the bottom of the stream: hides by itself during line-ups, this button switches it off altogether */
+let banBusy=0,banOn=true;function setBan(v){if(v==null||Date.now()<banBusy)return;banOn=v;const b=$('#bon');b.hidden=false;b.textContent=v?'Hide banner':'Show banner'}
+$('#bon').onclick=async()=>{const v=!banOn;setBan(v);banBusy=Date.now()+1200;try{await api('/bannershow?on='+(v?1:0),{method:'POST'});say(v?(live=='lineup'?'The banner comes back after the line-ups.':'Banner on.'):'Banner off.')}catch{banBusy=0;say('Can’t reach OBS. Is it open?')}};
+let repBusy=0;function setRep(v){if(Date.now()<repBusy)return;const b=$('#rep');b.setAttribute('aria-pressed',v=='replay');b.disabled=v=='wait';b.textContent=v=='replay'?'Take replay off':v=='saving'?'Cancel replay':v=='wait'?'Replay recharging':'Instant replay'}
+$('#rep').onclick=async()=>{const on=$('#rep').textContent=='Instant replay';if(on&&live=='lineup')return say('Take the line-ups off first.');setRep(on?'saving':'');repBusy=Date.now()+1200;try{await api('/replay',{method:'POST'})}catch{say('Can’t reach OBS. Is it open?')}};
+const pv=$('#pv'),playPv=async()=>{if(saveT)await push();const v=pv.querySelector('.v'),f=document.createElement('iframe');f.title='Line-ups preview';f.src='/show.html?'+Date.now();const size=()=>f.style.transform=`scale(${v.clientWidth/1920})`;f.onload=()=>{size();setTimeout(()=>f.contentWindow&&f.contentWindow.dispatchEvent(new Event('czshow')),500)};v.replaceChildren(f);onresize=size};
+$('#prev').onclick=()=>{if(![S.home,S.away].some(T=>slots(T).some(s=>T.players[s.i].who||T.players[s.i].name)))return say('Add some players first.');pv.showModal();playPv()};$('#pa').onclick=playPv;$('#pc').onclick=()=>pv.close();pv.onclose=()=>pv.querySelector('.v').replaceChildren();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+/* ---- kits */
+const texCache=new Map,badgePics={};
+const idOf=v=>(String(v).match(/\d{3,18}/)||[''])[0];
+async function garment(id,kind){ // shirt or pants id -> flat kit pieces
+ const key=kind+id;if(!texCache.has(key))texCache.set(key,(async()=>{for(let n=0;n<60;n++){const r=await api('/clothes?id='+id);if(r.state=='wait'){await new Promise(k=>setTimeout(k,300));continue}
+   if(r.state!='ok')throw Error(r.state=='error'?'Roblox didn’t answer. Try again in a minute.':`No item with ID ${id}.`);if(r.kind!=kind)throw Error(`${id} isn’t ${kind=='shirt'?'a classic shirt':'classic pants'}.`);
+   return Kit[kind](await Kit.im(r.url))}throw Error('Roblox took too long.')})());
+ try{return await texCache.get(key)}catch(e){texCache.delete(key);throw e}}
+async function badgePic(T){if(!T.badge)return null;if(badgePics[T.badge]===undefined)badgePics[T.badge]=await Kit.im('/'+T.badge).catch(()=>null);return badgePics[T.badge]}
+async function outfit(T,p,{gk,own}){
+ if(!own&&T.kit!='own'){const s=gk?T.ids.gs:T.ids.s,q=gk?T.ids.gp:T.ids.p,base=Kit.plain(gk?T.gk:T.color,gk?T.gk:T.shorts,await badgePic(T));return{...base,...(s?await garment(s,'shirt'):{}),...(q?await garment(q,'pants'):{})}}
+ const o={};if(p.shirt)Object.assign(o,await garment(p.shirt,'shirt').catch(()=>({})));if(p.pants)Object.assign(o,await garment(p.pants,'pants').catch(()=>({})));return o}
+const hash=t=>{let h=5381;for(const c of t)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
+const REDONE={muscle:2,boxing:2}; // poses that were changed: goes up by one so saved pictures are redrawn
+const wantKey=(T,p,{gk,own,pose})=>hash(JSON.stringify([K3.on&&!K3.problem?p.items&&!p.items.some(i=>[17,18,79].includes(i[1]))?'q3':'q1':'p7',K3.on&&!K3.problem?p.items:0,REDONE[pose]?pose+REDONE[pose]:pose,p.head.split('-').slice(2,3),p.skin,own?'own':T.kit,own||T.kit=='own'?[p.shirt,p.pants]:gk?[T.ids.gs,T.ids.gp,T.gk,T.badge]:[T.ids.s,T.ids.p,T.ids.s?'':T.color,T.shorts,T.badge],!!gk]));
+/* ---- real 3D avatars */
+let K3={on:false,problem:''};const files=new Map,avs=new Map,pics=new Map;
+function file3(id){id=String(id);if(!files.has(id)){const q=(async()=>{for(let n=0;n<400;n++){const r=await api('/asset?id='+id);if(r.state=='ok')return Avatar.plainBytes(await (await fetch('/match/assets/'+id)).arrayBuffer());
+  if(r.problem)setK3({on:true,problem:r.problem});if(r.state=='error')throw Object.assign(Error('file '+id),{key:!!r.problem});await new Promise(k=>setTimeout(k,250))}throw Error('slow '+id)})();q.catch(()=>setTimeout(()=>files.delete(id),5000));files.set(id,q)}return files.get(id)}
+const pic3=id=>{if(!pics.has(id)){const q=file3(id).then(u=>Kit.im(URL.createObjectURL(new Blob([u],{type:'image/png'}))));q.catch(()=>pics.delete(id));pics.set(id,q)}return pics.get(id)};
+function avatar3(items){const k=JSON.stringify(items);if(!avs.has(k)){const q=Avatar.build(items,file3,pic3);q.catch(()=>avs.delete(k));avs.set(k,q)}return avs.get(k)}
+async function clothes3(T,p,{gk,own}){const c=(id,k)=>id?Avatar.clothing(id,k,file3,pic3).catch(()=>null):null;
+ if(own||T.kit=='own'){const t=(p.items||[]).find(i=>i[1]==2);return{shirt:await c(p.shirt,'shirt'),pants:await c(p.pants,'pants'),tshirt:await c(t&&t[0],'tshirt')}}
+ const s=await c(gk?T.ids.gs:T.ids.s,'shirt');return s?{shirt:s,pants:await c(gk?T.ids.gp:T.ids.p,'pants')}:null}
+function setK3(v){const was=v.first?false:K3.on&&!K3.problem;K3={on:v.on,problem:v.problem||'',old:v.old};const e=$('#a3'),now=K3.on&&!K3.problem;e.hidden=false;e.classList.toggle('bad',!!K3.problem);
+ e.querySelector('span').textContent=K3.problem||(now?'Real 3D avatars are on.':'Players only have a flat picture for a head. Turn on real 3D avatars to get their own head, hair and hats.');$('#a3b').textContent=now?'Change key':K3.problem?'Fix key':'Set it up';$('#kr').hidden=!K3.on;if(K3.old){e.querySelector('span').textContent='Close OBS and open it again to finish the update.';$('#a3b').hidden=true}
+ if(was!=now&&!v.first){if(now)for(const[p,o]of drawn)if(p.who&&!p.items)find(p,o.box,false,p.name);for(const T of[S.home,S.away])dressAll(T)}}
+$('#a3b').onclick=()=>{$('#kd .e').textContent='';$('#ki').value='';$('#kd').showModal()};
+$('#ks').onclick=async()=>{const v=$('#ki').value.trim(),e=$('#kd .e');if(!v){e.textContent='Paste the key first.';return}e.style.color='';e.textContent='Checking with Roblox...';
+ try{await api('/key',{method:'POST',body:v});$('#ki').value='';files.clear();avs.clear();pics.clear();let r;for(let n=0;n<120;n++){r=await api('/asset?id=1818');if(r.state!='wait')break;await new Promise(k=>setTimeout(k,250))}
+  if(r.state=='ok'){setK3({on:true});$('#kd').close();say('Real 3D avatars are on.')}else{setK3({on:true,problem:r.problem||'Roblox didn’t answer. Try the key again in a minute.'});e.textContent=K3.problem}}
+ catch(x){e.textContent=x.message=='400'?'That doesn’t look like a Roblox key. Copy the whole thing.':'Can’t reach OBS. Is it open?'}};
+$('#kr').onclick=async()=>{await api('/key',{method:'POST',body:''}).catch(()=>{});setK3({on:false});$('#kd').close()};
+const heads=new Map;let jobs=Promise.resolve();
+async function picture(T,p,opt,key){
+  if(Kit.ready)await Kit.ready;
+  let av=null,cl=null;if(K3.on&&!K3.problem&&p.items)try{av=await avatar3(p.items);cl=await clothes3(T,p,opt)}catch(e){console.warn('3D avatar',e);if(K3.problem)return null}
+  const tex=cl?{}:await outfit(T,p,opt);if(!av&&!heads.has(p.head)){let pic=null;if(p.head)try{pic=await Kit.im(p.head)}catch{if(!p.again){p.again=1;const o=drawn.get(p);if(o)find(p,o.box,true,p.name);return null}}heads.set(p.head,pic&&Kit.head(pic))}
+  const d='#C9A27E',skin={head:d,torso:d,rightArm:d,leftArm:d,rightLeg:d,leftLeg:d,...p.skin};
+  const hd=heads.get(p.head);let pic;try{pic=Kit.pose(hd,tex,skin,opt.pose,opt.gk,av,cl)}catch(e){console.warn(e);pic=Kit.player(hd,tex,skin)} // no 3D on this PC: the flat drawing still works
+  const b=atob(pic.toDataURL('image/webp',.93).split(',')[1]),bin=Uint8Array.from(b,c=>c.charCodeAt(0));let r;
+  for(let n=0;!r;n++)try{r=await api(`/render?name=r-${p.id}-${key}`,{method:'POST',body:bin,ms:2500})}catch(e){if(n>3)throw Error('Can’t save the player pictures. Is OBS open?')}
+  return r}
+function dress(T,p,opt,redraw){ // one at a time, so typing never feels slow
+ if(p.state!='ok'||!p.id)return;const key=wantKey(T,p,opt);if(p.key==key&&p.img){back(T,p,opt);return}
+ if(K3.on&&!K3.problem&&p.items)avatar3(p.items).catch(()=>{});p.want=key;jobs=jobs.then(async()=>{if(p.want!=key||p.key==key)return;try{
+  const r=await picture(T,p,opt,key);if(!r)return;
+  if(p.want!=key)return;p.img=r.url;p.key=key;redraw();save();back(T,p,opt)
+ }catch(e){kitNote(T,e.message)}})}
+/* players change their avatar on Roblox: skin tone, hair and clothes are checked again when the page opens and every 10 minutes */
+async function keepUp(){const look=q=>JSON.stringify([Object.entries(q.skin||{}).map(([k,v])=>[k,String(v).toLowerCase()]).sort(),q.shirt||'',q.pants||'',q.items||[]]);
+ await Promise.all([...drawn].filter(([p])=>p.state=='ok'&&p.who).map(async([p,o])=>{const who=p.who.trim().replace(/^@/,'');for(let n=0;n<60;n++){let r;try{r=await api(`/lookup?who=${encodeURIComponent(who)}${n?'':'&fresh=1'}`)}catch{r={state:'wait'}}
+  if(p.who.trim().replace(/^@/,'')!=who||p.state!='ok'||drawn.get(p)!=o)return;if(r.state=='wait'){await new Promise(k=>setTimeout(k,800));continue}
+  if(r.state!='ok'||!Object.keys(r.skin||{}).length||r.id!=p.id||look(r)==look(p))return; // no answer, or nothing changed
+  Object.assign(p,{head:r.head||p.head,skin:r.skin,shirt:r.shirt,pants:r.pants,items:r.items||null});dress(o.T,p,o.opt(),o.redraw);save();return}}))}
+setTimeout(keepUp,6000);setInterval(keepUp,600000);
+/* goals, cards and the rest always show the player with his hands behind his back. That second picture is made after the line-up ones */
+const BW=new WeakMap;
+function back(T,p,opt){if(opt.own)return;const o={...opt,pose:'behind'},key=wantKey(T,p,o),id=p.id;if(p.bkey==key&&p.back||BW.get(p)==key)return;if(opt.pose=='behind'&&p.key==key){p.back=p.img;p.bkey=key;save();return}
+ BW.set(p,key);jobs=jobs.then(async()=>{if(BW.get(p)!=key||p.id!=id)return;try{const b=await picture(T,p,o,key);if(BW.get(p)!=key||p.id!=id||!b)return;p.back=b.url;p.bkey=key;save()}catch(e){console.warn('banner picture',e)}finally{if(BW.get(p)==key)BW.delete(p)}})}
+function kitNote(T,t,e,g,busy){e=e||$(`section[data-k="${T==S.home?'home':'away'}"]`);if(!e)return;const n=e.querySelector('.kit p');if(g===undefined)g=e.querySelector('.kt button:last-child').getAttribute('aria-pressed')=='true';n.classList.toggle('bad',!!t&&!busy);
+ const s=g?T.ids.gs:T.ids.s;n.textContent=t||(T.kit=='own'?'Everyone is wearing their own Roblox clothes. Type an ID to use a kit.':s?(g?'The goalkeeper wears this kit.':'Everyone except the goalkeeper wears this kit.'):g?'No GK shirt yet, so the keeper wears a plain kit. Paste a shirt ID or link from Roblox.':'No shirt yet, so the team wears a plain kit. Paste a shirt ID or link from Roblox.')}
+const drawn=new Map;// every player box on the page, so a kit change can redraw them all
+const dressAll=T=>{for(const[p,o]of drawn)if(o.T==T)dress(T,p,o.opt(),o.redraw)};
+/* ---- match tab */
+const ACTS={goal:'Goal',own:'Own goal',yellow:'Yellow card',red:'Red card',sub:'Substitution',star:'Player of the match'};let act='goal',off=null;
+const brief=T=>({name:T.name||(T==S.home?'Home':'Away'),short:short(T)||(T==S.home?'HOM':'AWY'),color:T.color,badge:T.badge});
+const scorers=k=>{const m=new Map;for(const l of S.log)if((l.type=='goal'&&l.team==k)||(l.type=='own'&&l.team!=k)){const n=(l.name||'Goal')+(l.type=='own'?' (OG)':'');m.set(n,(m.get(n)||0)+1)}return[...m].map(([n,c])=>c>1?`${n} x${c}`:n)};
+async function fire(e){window.gLive=null;const secs=e.type=='score'?9:e.type=='star'?8:6,full={...e,secs,home:brief(S.home),away:brief(S.away),score:S.score,scorers:{home:scorers('home'),away:scorers('away')}};
+ busyUntil=Date.now()+1500;try{const r=await api('/event'+(S.auto&&(e.type=='goal'||e.type=='own')?'?replay=1':''),{method:'POST',body:(secs+.4).toFixed(1)+'\n'+JSON.stringify(full)});setLive(r.on);tip(r.why||'')}catch{tip('Can’t reach OBS. Is it open?')}}
+function tip(t){$('#tip').textContent=t||(act=='sub'?(off?`${off.p.name||off.p.who} is coming off. Now pick who comes on.`:'Pick the player coming off.'):`${ACTS[act]}: click the player${act=='goal'||act=='own'?'. It adds to the score and shows on stream straight away.':' to show it on stream.'}`)}
+function pick(k,p){
+ const n=p?p.name||p.user||p.who:'';
+ if(act=='sub'){if(!off||off.k!=k){off=p&&{k,p};match();return}if(off.p==p){off=null;match();return}
+  S.log.push({type:'sub',team:k,name:n,name2:off.p.name||off.p.who});fire({type:'sub',team:k,name:n,name2:off.p.name||off.p.who,img:p.back||p.img});off=null}
+ else{if(act=='goal')S.score[k=='home'?0:1]++;if(act=='own')S.score[k=='home'?1:0]++;S.log.push({type:act,team:k,name:n});fire({type:act,team:k,name:n,img:p?p.back||p.img:''})}
+ match();save()}
+function match(){
+ $('#nh').textContent=brief(S.home).name;$('#na').textContent=brief(S.away).name;$('#sh').textContent=S.score[0];$('#sa').textContent=S.score[1];$('#ar').checked=S.auto;
+ $('#acts').replaceChildren(...Object.entries(ACTS).map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==act);b.onclick=()=>{act=k;off=null;match();[...$('#acts').children].find(x=>x.textContent==t).focus()};return b}));
+ $('#pk').replaceChildren(...['home','away'].map(k=>{const T=S[k],e=document.createElement('section');e.style.setProperty('--c',T.color);const h=document.createElement('h2');h.style.marginTop=0;h.textContent=brief(T).name;const l=document.createElement('div');l.className='l';
+  const add=(p,t)=>{const b=document.createElement('button');b.innerHTML=p&&p.img?'':SIL;if(p&&p.img)b.append(Object.assign(new Image(),{src:'/'+p.img,alt:''}));const s=document.createElement('span');s.textContent=t;b.append(s);if(off&&off.p==p)b.setAttribute('aria-pressed',true);b.onclick=()=>pick(k,p);l.append(b)};
+  slots(T).map(s=>T.players[s.i]).concat(T.subs).filter(p=>p.who||p.name).forEach(p=>add(p,p.name||p.user||p.who));if(act!='sub'&&act!='star')add(null,'No name');e.append(h,l);return e}));
+ $('#log').replaceChildren(...S.log.slice(-8).reverse().map(l=>{const e=document.createElement('li');e.textContent=`${ACTS[l.type]}: ${l.type=='sub'?`${l.name} on for ${l.name2}`:l.name||'no name'} (${brief(S[l.team]).name})`;return e}));
+ $('#undo').disabled=!S.log.length;tip()}
+const bump=(i,d)=>()=>{S.score[i]=Math.max(0,S.score[i]+d);match();save()};
+$('#hm').onclick=bump(0,-1);$('#hp').onclick=bump(0,1);$('#am').onclick=bump(1,-1);$('#ap').onclick=bump(1,1);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>fire({type:'score',label:b.dataset.s}));
+$('#off').onclick=()=>{setLive('');busyUntil=Date.now()+1500;api('/hide',{method:'POST'}).catch(()=>{})};
+$('#undo').onclick=()=>{const l=S.log.pop();if(l&&(l.type=='goal'||l.type=='own')){const i=(l.team=='home')==(l.type=='goal')?0:1;S.score[i]=Math.max(0,S.score[i]-1)}match();save()};
+$('#nm').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){S.score=[0,0];S.log=[];match();save();delete b.dataset.sure;b.textContent='New match'}else{b.dataset.sure=1;b.textContent='Press again to reset score';setTimeout(()=>{delete b.dataset.sure;b.textContent='New match'},3000)}};
+$('#ar').onchange=e=>{S.auto=e.target.checked;save()};
+const TABS=[['t1','lu'],['t3','tm'],['t2','mt'],['t4','bn'],['t5','sk'],['t6','bd'],['t7','gr']];for(const[i,o]of TABS)$('#'+i).onclick=()=>{for(const[a,b]of TABS){$('#'+a).setAttribute('aria-pressed',a==i);$('#'+b).hidden=b!=o}if(o=='mt')match();if(o=='tm')openTeams();if(o=='bn')art('banner',o);if(o=='sk')art('skin',o);if(o=='bd')art('board',o);if(o=='gr')window.GroupTab?GroupTab.open():art('groups',o);if(o!='tm'&&P.grp){P.grp=null}};
+/* ---- Teams tab: pick two clubs, then Update */
+const OLD=!window.Teams,OLDT='Close OBS and open it again to finish the update.';if(OLD)window.Teams={REGIONS:{},ALL:{},HOME:[],NATIONS:[],FUTSAL:[],lists:new Map,local:()=>[],online:async()=>[]};
+const P={home:null,away:null,side:'home',q:'',w:'',lg:'',show:60,list:[]};let seen=null,loading=false;
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function crestInto(box,a){box.textContent='';('src'in a?Promise.resolve(a.src):Teams.crest(a.wiki||a.t)).then(u=>{if(!box.isConnected&&!box.dataset.keep)return;if(!u){box.textContent=a.n.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3).toUpperCase();return}const i=new Image;i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';i.src=u;i.onerror=()=>{if(a.far&&i.src!=a.far)i.src=a.far;else box.textContent=a.n.slice(0,3).toUpperCase()};box.replaceChildren(i)})}
+function slotsUI(){const e=$('.pick');e.classList.toggle('gp',!!P.grp);if(P.grp)return GroupTab.slots(e);e.replaceChildren(...['home','away'].map(k=>{const a=P[k],d=mk('div','slot'+(P.side==k?' on':'')),c=mk('button','cr');c.setAttribute('aria-label',`Choose the ${k} team`);c.dataset.keep=1;const m=mk('div'),l=mk('label',null,k=='home'?'Home':'Away'),i=mk('input');l.htmlFor=i.id='pn'+k;i.maxLength=40;i.value=a?a.name:'';i.placeholder='Click a team below';i.disabled=!a;i.oninput=()=>{a.name=i.value};
+  m.append(l,i,mk('small',null,a?a.t:'Now: '+(S[k].name||'no team')));d.append(c,m);if(a)crestInto(c,a);else if(S[k].badge)c.append(Object.assign(new Image,{src:'/'+S[k].badge,alt:''}));else c.textContent='+';d.onclick=v=>{if(v.target==i||P.side==k)return;P.side=k;slotsUI()};return d}));
+ const u=mk('button',null,'Update');u.id='tu';u.disabled=!P.home&&!P.away;u.onclick=updateTeams;e.append(u)}
+function choose(a){if(P.grp)return GroupTab.take(a);P[P.side]={...a,name:a.n};const o=P.side=='home'?'away':'home';if(!P[o])P.side=o;slotsUI();document.querySelectorAll('#tg .tt').forEach(b=>b.setAttribute('aria-pressed',['home','away'].some(k=>P[k]&&P[k].t==b.dataset.t)))}
+async function updateTeams(){const u=$('#tu');u.disabled=true;u.textContent='Updating...';const done=[];let bad='';S.kits=S.kits||{};
+ for(const k of['home','away']){const a=P[k];if(!a)continue;const T=S[k],o=S[k=='home'?'away':'home'];
+  T.fresh=false;S.kits[T.club&&T.clubAs==T.name?T.club:T.name]={ids:{...T.ids},color:T.color,gk:T.gk,shorts:T.shorts,kit:T.kit};const ks=Object.keys(S.kits);if(ks.length>60)delete S.kits[ks[0]];
+  let badge='',col='';try{const src=await Teams.forStream(a);if(src){const im=await Kit.im(src),c=document.createElement('canvas'),z=Math.min(1,500/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*z);c.height=Math.round(im.naturalHeight*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);col=Kit.mainColour(c);
+    const file=(o.badge||'').includes(k+'-badge')?(k=='home'?'away':'home'):k; // never overwrite the picture the other team is using
+    badge=(await api(`/badge?team=${file}&ext=png`,{method:'POST',body:await new Promise(r=>c.toBlob(r,'image/png'))})).url}}catch(e){bad=a.name}
+  const old=S.kits[a.t];Object.assign(T,{name:a.name.trim()||a.n,short:'',club:a.t,clubAs:a.name.trim()||a.n,badge,color:col||T.color,ids:{s:'',p:'',gs:'',gp:''},kit:'ids'});if(old)Object.assign(T,old,{ids:{...old.ids}});done.push(T.name);P[k]=null}
+ P.side='home';render();await push();slotsUI();grid();$('#tn').textContent=`${done.join(' and ')} ${done.length>1?'are':'is'} now in your line-ups.${bad?` The crest for ${bad} didn’t load, so add it in Line-ups.`:''} Add the shirt ID in Line-ups.`}
+const COUNTRY=[];for(const[g,o]of Object.entries(Teams.REGIONS)){const L=[];for(const[q,n]of Object.entries(o))if(q=='Q145')Teams.HOME.forEach(w=>L.push([q+'|'+w,w]));else L.push([q+'|'+n,n]);COUNTRY.push([g,L.sort((a,b)=>a[1].localeCompare(b[1]))])}
+function openTeams(){if(OLD){$('#tn').textContent=OLDT;return}if(!S.mine)keepOld();slotsUI();const c=$('#tc');if(!c.options.length){c.append(new Option('Your teams','M'),new Option('Brazilian futsal (LNF)','F'),new Option('National teams','N'));for(const[g,L]of COUNTRY){const o=document.createElement('optgroup');o.label=g;L.forEach(([v,n])=>o.append(new Option(n,v)));c.append(o)}let v='Q145|England';try{v=localStorage.getItem('country')||v}catch{}c.value=v;if(!c.value)c.value='Q145|England';c.onchange=()=>{try{localStorage.setItem('country',c.value)}catch{}$('#ts').value='';P.lg='';showCountry()};showCountry()}preload()}
+async function showCountry(){const v=$('#tc').value;P.show=60;if(v=='M'){P.all=P.list=mine();chips();grid();$('#tn').textContent=P.all.length?`${P.all.length} saved.`:'Nothing here yet. Press Add your own team, or upload a logo in Line-ups.';return}
+ if(v=='F'){P.all=Teams.FUTSAL;P.lg='';chips();P.lg=Teams.D1;[...$('#tl').children].forEach(x=>x.setAttribute('aria-pressed',x.textContent==P.lg));filterLg();$('#tn').textContent='';Teams.futsalLogos().catch(()=>{$('#tn').textContent=OLDT});return}
+ if(v=='N'){P.all=Teams.NATIONS;P.list=P.all;chips();grid();$('#tn').textContent='';return}
+ const[q,w]=v.split('|');P.all=[];P.list=[];chips();grid();$('#tn').textContent=`Getting every club in ${w}. The first time takes up to a minute, then it’s saved.`;
+ try{const a=(await Teams.country(q)).filter(x=>x.w==w);if($('#tc').value!=v||$('#ts').value.trim())return;P.all=a;chips(true);filterLg();$('#tn').textContent=`${a.length} clubs in ${w}, biggest first.`}catch(e){if($('#tc').value==v)$('#tn').textContent=e.name=='TimeoutError'?'That took too long. Pick the country again to retry.':e.message}}
+function chips(pickTop){const m=new Map;for(const a of P.all||[])if(a.l&&a.l!='National team'){const o=m.get(a.l)||[0,0];o[0]++;if(o[0]<=10)o[1]+=a.s;m.set(a.l,o)}const L=[...m].filter(x=>x[1][0]>=4).sort((a,b)=>b[1][1]-a[1][1]).slice(0,9).map(x=>x[0]);if(pickTop)P.lg=L[0]||'';
+ $('#tl').replaceChildren(...(L.length?['',...L]:[]).map(l=>{const b=mk('button',null,l||'All clubs');b.setAttribute('aria-pressed',P.lg==l);b.onclick=()=>{P.lg=l;P.show=60;[...$('#tl').children].forEach(x=>x.setAttribute('aria-pressed',x==b));filterLg()};return b}))}
+const filterLg=()=>{P.list=P.lg?P.all.filter(a=>a.l==P.lg):P.all;grid()};
+function grid(){if(seen)seen.disconnect();seen=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){seen.unobserve(x.target);crestInto(x.target.querySelector('.cr'),x.target.team)}}),{rootMargin:'300px'});
+ $('#tg').replaceChildren(...P.list.slice(0,P.show).map(a=>{const b=mk('button','tt');b.team=a;b.dataset.t=a.t;b.append(mk('span','cr'),mk('b',null,a.n),mk('small',null,[a.l&&a.l.length<46?a.l:'',P.q||!a.l?a.w:''].filter(Boolean).join(', ')));b.title=a.t;b.setAttribute('aria-pressed',['home','away'].some(k=>P[k]&&P[k].t==a.t));b.onclick=()=>choose(a);seen.observe(b);if(!a.mine)return b;const d=mk('div'),x=mk('button','rm','Delete');x.setAttribute('aria-label','Delete '+a.n);x.onclick=async()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Press again';setTimeout(()=>{delete x.dataset.sure;x.textContent='Delete'},3000);return}await api('/crest?name=my-'+a.mine,{method:'POST',body:''}).catch(()=>{});S.mine=S.mine.filter(m=>m.id!=a.mine);save();for(const k of['home','away'])if(P[k]&&P[k].mine==a.mine)P[k]=null;slotsUI();P.q?$('#ts').oninput():showCountry()};d.append(b,x);return d}));$('#tmore').hidden=P.list.length<=P.show}
+/* teams the user made: saved with their logo, and their kit comes back like any other club's */
+const mine=()=>{const had=new Set;return(S.mine||[]).slice().reverse().filter(m=>{const f=Teams.fold(m.n.trim());if(!f||had.has(f))return false;had.add(f);return true}).map(m=>({t:'my:'+m.id,n:m.n,l:'',w:'Your team',s:900,mine:m.id,src:m.img?`/crests/my-${m.id}.png?${m.v||0}`:''}))};
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=await Kit.im(u),c=document.createElement('canvas'),z=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*z));c.height=Math.max(1,Math.round(im.naturalHeight*z));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/png'))}finally{URL.revokeObjectURL(u)}};
+async function keepTeam(name,png,id){id=id||Date.now().toString(36)+Math.random().toString(36).slice(2,5);if(png)await api('/crest?name=my-'+id,{method:'POST',body:png,ms:15000});S.mine=S.mine||[];let m=S.mine.find(x=>x.id==id);if(!m)S.mine.push(m={id});m.n=name;if(png){m.img=1;m.v=Date.now()}save();return m}
+/* uploading a logo in Line-ups saves that team too; if the name is typed afterwards, the saved team follows it */
+async function keepFrom(T,file){if(OLD)return;try{const m=await keepTeam(T.name,await shrink(file));T.club='my:'+m.id;T.clubAs=T.name;T.fresh=true;save()}catch{say('The logo is on, but the team wasn’t saved to Your teams. Close OBS and open it again, then retry.')}}
+function follow(T){if(!T.fresh)return;const m=(S.mine||[]).find(x=>'my:'+x.id==T.club);if(m){m.n=T.name;T.clubAs=T.name}}
+async function keepOld(){S.mine=[];for(const T of[S.home,S.away])if(T.badge&&T.name&&!T.club)try{const m=await keepTeam(T.name,await shrink(await(await fetch('/'+T.badge)).blob()));T.club='my:'+m.id;T.clubAs=T.name}catch{}save();if($('#tc').value=='M')showCountry()}
+let cP=null;const cfOff=()=>{cP=null;$('#cf').hidden=true;$('#ca').hidden=false};
+$('#ca').onclick=()=>{if(OLD)return;$('#cf').hidden=false;$('#ca').hidden=true;$('#cn').value='';$('#cl').textContent='Logo';$('#cn').focus()};$('#cx').onclick=cfOff;
+$('#cl').onclick=()=>{const f=$('#file');f.value='';f.onchange=async()=>{const x=f.files[0];if(!x)return;try{cP=await shrink(x);$('#cl').replaceChildren(Object.assign(new Image,{src:URL.createObjectURL(cP),alt:'Chosen logo'}))}catch{$('#tn').textContent='That file isn’t a picture I can open. Use a PNG, JPG or WebP.'}};f.click()};
+$('#cf').onsubmit=async e=>{e.preventDefault();const n=$('#cn').value.trim();if(!n)return $('#cn').focus();const same=mine().find(m=>Teams.fold(m.n)==Teams.fold(n));try{await keepTeam(n,cP,same&&same.mine)}catch{$('#tn').textContent='Not saved. Close OBS and open it again, then retry.';return}cfOff();$('#ts').value='';P.q='';$('#tc').value='M';$('#tc').onchange();$('#tn').textContent=`${n} is saved. Click it to pick it.`};
+$('#tmore').onclick=()=>{P.show+=90;grid()};
+let sT;$('#ts').oninput=()=>{if(OLD)return;clearTimeout(sT);const v=$('#ts').value.trim();P.q=v;P.show=60;if(!v){P.lg='';showCountry();return}P.all=[];chips();P.list=Teams.local(v,mine());grid();$('#tn').textContent=P.list.length?`${P.list.length} found. Looking for more...`:'Searching...';
+ sT=setTimeout(async()=>{let more=[];try{if(v.length>2)more=await Teams.online(v)}catch{}if($('#ts').value.trim()!=v)return;const have=new Set(P.list.map(a=>a.t));P.list=P.list.concat(more.filter(a=>!have.has(a.t)));grid();$('#tn').textContent=P.list.length?`${P.list.length} found for “${v}”.`:`Nothing found for “${v}”. Try the club’s full name.`},450)};
+/* the rest of the countries load quietly, one at a time, after the Teams tab is first opened */
+async function preload(){if(loading)return;loading=true;const q=[...new Set(['Q145','Q155','Q29','Q38','Q183','Q142','Q45','Q55','Q31','Q43','Q414','Q41',...Object.keys(Teams.ALL)])];await Promise.all(q.map(x=>Teams.country(x,true).catch(()=>null)));
+ for(const x of q){if(Teams.lists.has(x))continue;await Teams.nap(5000);try{await Teams.country(x)}catch(e){await Teams.nap(e.busy?60000:8000)}}loading=false}
+/* ---- Banner and Replay skin tabs live in art.js */
+function art(k,o){if(window.Art&&k!='groups')return Art.open(k);const e=$('#'+o);e.replaceChildren(mk('p',null,OLDT))}
+let s0=false;(async()=>{try{const s=await api('/state'),k=await api('/key').catch(()=>({on:false,old:true}));K3={on:k.on,problem:k.problem||'',old:k.old};s0=true;if(s.home){S={...S,...s};for(const k of['home','away']){const d=team('#12B57C','#FF5A14');S[k]={...d,...S[k]};S[k].ids={...d.ids,...S[k].ids};if(S[k].kit!='own')S[k].kit='ids';S[k].subs=bench().map((b,i)=>({...b,...S[k].subs[i]}));S[k].manager={...one(),...S[k].manager};S[k].players=blank().map((b,i)=>({...b,...S[k].players[i]}))}}count()}catch{say('Can’t reach OBS. Is it open?')}
+ if(!FORMS[S.size])S.size=7;for(const k of['home','away'])if(!FORMS[S.size].includes(S[k].form))S[k].form=FORMS[S.size][0];render();setK3({...K3,first:true});if(S.home.name||S.away.name||[S.home,S.away].some(T=>T.players.some(p=>p.who)))save();if(window.Art&&Art.first&&s0)Art.first()})();
+</script></body></html>
