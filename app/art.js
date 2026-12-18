@@ -121,13 +121,13 @@ function upload(k){ask(async f=>{let c;try{c=await pic(f)}catch{note[k]=bad;retu
 const PCSL={"banner":[["pcs-lockup","Euro S4",237.5,112.8,371.3,192.0],["pcs-badge","PCS",959.5,110.7,186.8,187.8]],"skin":[["pcs-lockup","Euro S4",288.0,309.4,400,206.8],["pcs-badge","PCS",288.0,930.5,184,184.9]],"board":[["pcs-lockup","Euro S4",111.2,52.0,162.5,84],["pcs-badge","PCS",700.0,464.3,120,120.6]],"sboard":[["pcs-badge","PCS",47.8,44.0,75.6,76]]};
 async function edit(k,a){const K=KINDS[k],get=n=>Kit.im(`/${K.dir}/${fileOf(k,n)}.png?`+Date.now());let b=null,q=a.doc,lay=[],lost=0,parts=null;
  try{if(q&&q.from)b=await get(q.from)}catch{q=null}
- const bare=!q&&a.ready&&a.id=='pcseuro'&&PCSL[k]?(k=='sboard'?'s-':'')+'pcseuro-bare':'';if(bare)try{b=await get(bare)}catch{}
+ let bare=(!q&&a.ready&&a.id=='pcseuro'||q&&q.from=='pcseuro')&&PCSL[k]?(k=='sboard'?'s-':'')+'pcseuro-bare':'';if(bare)try{b=await get(bare)}catch{bare=''}/* also copies made before the logos could move */
  if(!q&&!b)try{b=await Kit.im(url(k,a)+'?'+Date.now())}catch{note[k]='Couldn’t open that picture.';return show(k)}
  if(q){for(const L of q.L)try{lay.push({...L,img:await get(L.f)})}catch{lost++}if(q.parts)parts=await Kit.im(K.parts).catch(()=>null)}
  if(logoOf(k,a))try{const i=await Kit.im(logoUrl(k,a)),c=cv(i.naturalWidth,i.naturalHeight),[X,Y,w,h]=K.at,z=Math.min(w/c.width,h/c.height);c.getContext('2d').drawImage(i,0,0);lay.push({img:c,x:X,y:Y,w:c.width*z,h:c.height*z,r:0,o:1,n:'Logo'});if(k=='group')lay[lay.length-1].x=70+c.width*z/2}catch{}
- if(bare&&b)for(const[f,n,x,y,w,h]of PCSL[k])try{const i=await Kit.im(`/banners/${f}.png`),c=cv(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);lay.push({img:c,x,y,w,h,r:0,o:1,n})}catch{}/* the league's logos as their own layers, so they can be moved */
+ if(bare&&b)for(const[f,n,x,y,w,h]of[...PCSL[k]].reverse())try{const i=await Kit.im(`/banners/${f}.png`),c=cv(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);lay.unshift({img:c,x,y,w,h,r:0,o:1,n})}catch{}/* the league's logos as their own layers, so they can be moved */
  if(k=='group'&&a.ready&&a.id=='pcseuro')for(const[f,n,H,left]of[['pcs-lockup','Euro S4',104,70],['pcs-badge','PCS',112,0]])try{const i=await Kit.im(`/banners/${f}.png`),c=cv(i.naturalWidth,i.naturalHeight),w=H*c.width/c.height;c.getContext('2d').drawImage(i,0,0);lay.push({img:c,x:left?left+w/2:1850-w/2,y:80,w,h:H,r:0,o:1,n})}catch{}
- open(k,{base:b,from:q?q.from:bare&&b?bare:a.id,fill:q&&q.fill||'#0a1c4d',cut:q?q.cut:undefined,parts,hasParts:!!parts,showParts:!!(q&&q.show),layers:lay,theme:a.ready?a.id:a.theme,cn:a.cn,look:a.look,id:a.id,own:a.ready?'':a.id,name:a.ready?(a.n+' copy').slice(0,40):a.n,sel:null});if(lost)D.st.textContent=`${lost} picture${lost>1?'s':''} couldn’t be loaded, so press Add a picture to put ${lost>1?'them':'it'} back.`}
+ open(k,{base:b,from:bare&&b?bare:q?q.from:a.id,fill:q&&q.fill||'#0a1c4d',cut:q?q.cut:undefined,parts,hasParts:!!parts,showParts:!!(q&&q.show),layers:lay,theme:a.ready?a.id:a.theme,cn:a.cn,look:a.look,id:a.id,own:a.ready?'':a.id,name:a.ready?(a.n+' copy').slice(0,40):a.n,sel:null});if(lost)D.st.textContent=`${lost} picture${lost>1?'s':''} couldn’t be loaded, so press Add a picture to put ${lost>1?'them':'it'} back.`}
 /* the loose pictures of a saved one are kept next to it, named lay-... */
 const toPng=c=>new Promise(r=>c.toBlob(r,'image/png')),filesOf=a=>a.doc?[...a.doc.L.map(L=>L.f),a.doc.from||'',a.bg||''].filter(f=>f.startsWith('lay-')):[];
 /* a group picture without the loose ones on it, and the colour its title and its legend need */
@@ -225,7 +225,7 @@ async function store(live,over){const d=D,k=d.k,K=d.K;for(const b of d.saves)b.d
  const a=old||{id},num=(L,q={})=>{for(const i of['x','y','w','h','r','o'])q[i]=Math.round(L[i]*1000)/1000;return q};let doc;
  try{for(const L of d.layers)if(!L.cn&&!L.f)L.f=await keepPic(K,L.img);
   // built on one of the ready ones: keep pointing at it. Built on a picture of the user's: keep a copy, so changing that one changes nothing here
-  let from=d.base?d.from:'';if(from&&from!='original'&&!from.startsWith('lay-')&&!READY.some(x=>x[0]==from))from=d.from=await keepPic(K,d.base);
+  let from=d.base?d.from:'';if(from&&from!='original'&&!from.startsWith('lay-')&&!from.endsWith('pcseuro-bare')&&!READY.some(x=>x[0]==from))from=d.from=await keepPic(K,d.base);
   doc={from,fill:d.fill,cut:d.cut,parts:d.hasParts?1:0,show:d.showParts?1:0,L:d.layers.filter(L=>!L.cn).map(L=>num(L,{f:L.f,n:L.n,...L.bg?{bg:1}:{}}))};
   if(k=='group'){const u=under(d);a.ti=u.ti;a.li=u.li;if(d.base)a.bg=fileOf(k,from);else{a.bg=await keepPic(K,u.c);a.look=await fromPic(`/${K.dir}/${a.bg}.png`).catch(()=>null)}}
   await api(K.save+'?name='+id,{method:'POST',body:await toPng(out),ms:30000})}catch{d.st.textContent='Not saved. Is OBS open? Your work is still here.';for(const b of d.saves)b.disabled=false;return}
