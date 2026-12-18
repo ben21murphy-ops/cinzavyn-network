@@ -9,20 +9,60 @@
 #c{display:flex;justify-content:center;font-size:62px}#c i{font-style:normal;display:block;width:.55em}#c i.s{width:.3em;position:relative;top:-.05em}
 #b>#x{left:96px;top:94px;width:230px;height:46px;line-height:46px;font-size:38px;visibility:hidden}
 #b.pcs{font-family:PM,BC,Arial,sans-serif;font-weight:700;font-size:52px}.pcs #c{font-family:PA,Arial,sans-serif;font-size:54px}.pcs #c i{width:.565em}.pcs #c i.s{width:.3em}.pcs .dg{font-family:PA,Arial,sans-serif;font-size:56px}.pcs #x{font-family:PA,Arial,sans-serif;font-size:32px}
-</style></head><body><div id="b"><div id="l"></div><div id="c" role="timer"></div><div id="n"><b class="bar" id="hb"></b><div class="nm" id="hn"><span></span></div><div class="dg" id="hs"></div><div class="dg" id="as"></div><div class="nm" id="an"><span></span></div><b class="bar" id="ab"></b></div><div id="x"></div></div>
+#b>.reds{top:-38px;height:38px;width:234px;display:flex;justify-content:center;align-items:flex-end;gap:5px;overflow:visible;pointer-events:none}
+#hr{left:354px}#ar{left:688px}
+.redmark{position:relative;flex:0 1 24px;height:32px;min-width:0;border-radius:4px 4px 0 0;background:linear-gradient(112deg,#ff5364 0%,#fc1233 42%,#c30020 100%);box-shadow:inset 0 2px #ff9397,inset 0 -4px #99001870,0 1px 5px #17001d88;transform-origin:center bottom;overflow:hidden}
+.redmark:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#fff4,transparent 54%)}
+.nm:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 12%,#fff9,transparent 88%);transform:translateX(-110%)}
+.nm.scored:after{animation:shine .9s ease-in-out}
+@keyframes shine{to{transform:translateX(110%)}}
+</style></head><body><div id="b"><div id="l"></div><div id="c" role="timer"></div><div id="n"><b class="bar" id="hb"></b><div class="nm" id="hn"><span></span></div><div class="dg" id="hs"></div><div class="dg" id="as"></div><div class="nm" id="an"><span></span></div><b class="bar" id="ab"></b></div><div id="x"></div><div class="reds" id="hr"></div><div class="reds" id="ar"></div></div>
 <script src="match/score.js"></script><script>
 const $=i=>document.getElementById(i),b=$('b'),OUT='cubic-bezier(.16,1,.3,1)',IN='cubic-bezier(.6,0,.8,.3)';
 let D=null,covered=false,up=false,gen=0,pic='',xtra='',last='';
-const old=c=>c.run&&Date.now()-c.t0>108e5; // left running since an earlier stream
-function secs(c){const e=c.run?(Date.now()-c.t0)/1000:0;return c.down?Math.max(0,c.base-e):c.base+e}
+const old=c=>c.run&&Date.now()-c.t0>108e5*Math.max(1,(c.secondsPerMinute||60)/60); // left running since an earlier stream
+function secs(c){const e=c.run?Math.max(0,Date.now()-c.t0)/1000*60/(c.secondsPerMinute||60):0;return c.down?Math.max(0,c.base-e):c.base+e}
 function tick(){if(!D)return;const c=D.ck,s=c.down?Math.ceil(secs(c)-.001):Math.floor(secs(c)+.001),t=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
  if(t!=last){last=t;$('c').replaceChildren(...[...t].map(q=>{const i=document.createElement('i');i.textContent=q;if(q==':')i.className='s';return i}))}}
-function digit(e,v,move){if(e.dataset.v==v)return;const was=e.lastElementChild,n=document.createElement('span');n.textContent=v;n.style.fontSize=String(v).length>1?'.72em':'';const go=move&&was&&e.dataset.v!=null,dir=+v>+e.dataset.v?1:-1;e.dataset.v=v;e.append(n);
- if(!go){while(e.children.length>1)e.firstElementChild.remove();return}
- n.animate([{transform:`translateY(${88*dir}px)`},{transform:'none'}],{duration:600,easing:OUT});was.animate([{transform:'none'},{transform:`translateY(${-88*dir}px)`}],{duration:600,easing:OUT,fill:'both'}).finished.then(()=>was.remove()).catch(()=>{})}
+function digit(e,v,move){
+ if(e.dataset.v==v)return;
+ const was=e.lastElementChild,inc=+v>+e.dataset.v,n=document.createElement('span');
+ const go=move&&was&&e.dataset.v!=null;
+ e.dataset.v=v;n.textContent=v;n.style.fontSize=String(v).length>1?'.72em':'';
+ if(!go){e.replaceChildren(n);return}
+ // Collapse interrupted transitions to the latest number before starting another one.
+ for(const child of [...e.children]){
+   child.getAnimations().forEach(a=>a.cancel());
+   if(child!==was)child.remove();
+ }
+ e.append(n);
+ const dir=inc?1:-1;
+ was.animate([{transform:'none',opacity:1},{transform:'translateY('+(-84*dir)+'px) scale(.8)',opacity:0}],
+   {duration:380,easing:'cubic-bezier(.46,0,.72,.4)',fill:'forwards'}).finished.then(()=>was.remove()).catch(()=>{});
+ n.animate([{transform:'translateY('+(90*dir)+'px) scale(.8)',opacity:0},
+   {transform:'translateY('+(-4*dir)+'px) scale(1.09)',opacity:1,offset:.72},
+   {transform:'none',opacity:1}],{delay:115,duration:640,easing:'cubic-bezier(.19,.72,.29,1)',fill:'backwards'});
+ if(inc){
+   const team=$(e.id==='hs'?'hn':'an');
+   team.classList.remove('scored');void team.offsetWidth;team.classList.add('scored');
+ }
+}
+function cards(row,count,move){
+ const old=row.childElementCount;
+ row.setAttribute('aria-label',(row.id==='hr'?'Home':'Away')+' red cards: '+count);
+ while(row.childElementCount>count)row.lastElementChild.remove();
+ for(let i=old;i<count;i++){
+   const marker=document.createElement('i');marker.className='redmark';row.append(marker);
+   if(move)marker.animate([
+     {transform:'translateY(6px) scaleY(0) rotate(-14deg)',opacity:0},
+     {transform:'translateY(-3px) scaleY(1.08) rotate(4deg)',opacity:1,offset:.65},
+     {transform:'none',opacity:1}
+   ],{duration:670,delay:100+(i-old)*90,easing:'cubic-bezier(.16,.8,.27,1)',fill:'backwards'});
+ }
+}
 function name(e,t){const s=e.firstElementChild;s.textContent=t;s.style.transform='';const w=s.offsetWidth;s.style.transform=w>214?`scale(${214/w})`:''}
 // opens from the logo outwards, and closes back into it
-const P={l:['inset(0 0 100% 0)',0,380],c:['inset(0 100% 0 0)',140,520],n:['inset(0 100% 0 0)',260,760],x:['inset(0 0 100% 0)',620,320]};
+const P={hr:['inset(100% 0 0 0)',580,410],ar:['inset(100% 0 0 0)',620,410],l:['inset(0 0 100% 0)',0,380],c:['inset(0 100% 0 0)',140,520],n:['inset(0 100% 0 0)',260,760],x:['inset(0 0 100% 0)',620,320]};
 function turn(on){if(on==up)return;up=on;const g=++gen,a=[];b.style.visibility='visible';
  for(const k in P){const[c,d,t]=P[k],e=$(k);if(k=='x'&&!D.extra)continue;e.getAnimations().forEach(q=>q.cancel());a.push(e.animate(on?[{clipPath:c},{clipPath:'inset(0 0 0 0)'}]:[{clipPath:'inset(0 0 0 0)'},{clipPath:c}],{duration:on?t:t*.55,delay:on?d:(620-d)*.35,easing:on?OUT:IN,fill:'both'}).finished)}
  if(!on)Promise.all(a).then(()=>{if(g==gen)b.style.visibility='hidden'}).catch(()=>{})}
@@ -31,10 +71,11 @@ async function set(d){const first=!D,q=D;D=d;
  b.className=d.pcs?'pcs':'';try{await Promise.all((d.pcs?['700 52px PM','700 52px PA']:['800 60px BC']).map(f=>document.fonts.load(f)))}catch{}if(D!=d)return;
  b.style.transform=`translate(${d.x}px,${d.y}px) scale(${d.z})`;$('c').style.color=d.kink;$('hn').style.color=$('an').style.color=d.ink;$('hs').style.color=$('as').style.color=d.sink;
  $('hb').style.background=d.home.c;$('ab').style.background=d.away.c;name($('hn'),d.home.s);name($('an'),d.away.s);digit($('hs'),d.score[0],up);digit($('as'),d.score[1],up);
+ cards($('hr'),d.reds?.[0]||0,up);cards($('ar'),d.reds?.[1]||0,up);
  const x=$('x');x.style.background=d.sbg;x.style.color=d.sink;if((d.extra||0)!=xtra){const was=xtra;xtra=d.extra||0;if(xtra)x.textContent='+'+xtra;x.getAnimations().forEach(a=>a.cancel());x.style.visibility=xtra?'inherit':'hidden';if(up&&xtra&&!was)x.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:320,easing:OUT})}
  last='';tick();turn(!!d.on&&!covered&&!old(d.ck))}
 const see=()=>D&&turn(!!D.on&&!covered&&!old(D.ck));
 addEventListener('czscore',e=>set(e.detail));addEventListener('czcover',e=>{covered=!!e.detail.on;see()});
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.cz)set(e.data.cz)}); // the small preview on the website
-setInterval(tick,100);if(window.SCORE&&!location.hash)set(window.SCORE);
+setInterval(()=>{if(D?.ck.run)tick()},33);if(window.SCORE&&!location.hash)set(window.SCORE);
 </script></body></html>

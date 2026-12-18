@@ -93,7 +93,7 @@ body{width:1920px;height:1080px;position:relative}
 .score.pic{background:none}.score.pic .art{left:0;top:0;width:1400px;height:600px}.score.pic .hd,.score.pic .ft{background:none}.score.pic .hd{color:var(--hi)}.score.pic{color:var(--bi)}.score.pic .g{color:var(--bi);opacity:.92}
 .pcs .hd span,.pcs .big{font-family:PA;font-weight:700}.pcs .hd span{letter-spacing:-2px;margin:0}.pcs .big{letter-spacing:-8px}.pcs .n,.pcs .g,.pcs .ft{font-family:PM;font-weight:700;letter-spacing:0}.pcs .g{font-size:30px;height:117px}.pcs .ft{font-size:28px;letter-spacing:3px}
 .grp{position:absolute;inset:0;overflow:hidden}.grp canvas{position:absolute}.grp .cn{right:70px;top:992px;height:72px}
-</style><script src="flags.js"></script><script src="groups.js"></script></head><body><div id="st"></div>
+</style><script src="flags.js"></script><script src="groups.js"></script><link rel="stylesheet" href="intro.css"><script src="intro.js"></script></head><body><div id="st"></div>
 <script>
 let LK=null,PIC={}; // LK: the colours and pictures of the banner that is on, or null for the original look
 let M=null,gen=0,ready=Promise.resolve(),keep=[];const STOP={},st0=document.getElementById('st');
@@ -233,17 +233,41 @@ async function scoreCard(e){
  await wait(e.secs*1000-1100);if(mark)cnOut(mark,M.board&&M.board.cn&&M.board.cn.x<700?-60:60);await an(p,[{clipPath:'inset(0)'},{clipPath:'inset(0 50% 0 50%)'}],420,{easing:'cubic-bezier(.6,0,.2,1)'});p.remove()}
 /* ---- group tables: the whole picture is drawn once, then its pieces move */
 let GS=null;
+// When the overview changes to a single table or back, move each row from its previous bounds.
+function zoomStats(was,S,V,els){
+ const entering=was.stat==='all',category=entering?V.stat:was.stat;
+ const names=entering?was.categories:S.categories;
+ const index=names.indexOf(category==='yellow'||category==='red'?'total':category);
+ const previous=was.mv.filter(c=>!entering||c.it.g===index);
+ const ease={easing:'cubic-bezier(.22,.78,.18,1)'};
+ for(const c of els){
+   const i=c.it;
+   if(i.id==='bg'){an(c,[{opacity:0},{opacity:1}],220);continue}
+   if(!['head','row'].includes(i.id)){if(i.id==='title')an(c,[{opacity:0},{opacity:1}],320);continue}
+   const o=(entering||i.g===index)&&previous.find(a=>a.it.k===i.k)?.it;
+   if(!o){an(c,[{opacity:0},{opacity:1}],300,{delay:190});continue}
+   const dx=o.x+o.w/2-i.x-i.w/2,dy=o.y+o.h/2-i.y-i.h/2;
+   c.style.zIndex=3;
+   an(c,[{opacity:.5,transform:`translate(${dx}px,${dy}px) scale(${o.w/i.w},${o.h/i.h})`},
+     {opacity:1,transform:'none'}],520,ease).finally(()=>c.style.zIndex='').catch(()=>{});
+ }
+}
 async function group(e){
  const was=GS&&GS.p.isConnected?GS:null,P=await Groups.make(e.view);const g=gen;if(g!=e.gen)throw STOP;
  const V=e.view,id=JSON.stringify([V.theme,V.logo,V.title,V.own]),same=was&&was.bg==id,p=same?was.p:el('grp'),S=GS={p,bg:id,mv:[]},fixed=i=>/^(bg|title|left|right|up|down|flat)$/.test(i.id);
+ S.stat=V.stat;S.categories=V.g.map(t=>t.n);
+ const zoom=was?.stat&&S.stat&&((was.stat==='all')!==(S.stat==='all'));
  if(!same)st0.append(p);if(was&&!same)setTimeout(()=>was.p.remove(),900);
  const add=i=>{const c=document.createElement('canvas');c.width=i.w;c.height=i.h;c.style.left=i.x+'px';c.style.top=i.y+'px';const x=c.getContext('2d');i.paint(x);c.it=i;p.append(c);return c};
- if(same&&e.quiet){S.mark=was.mark;S.mv=regroup(was.mv,P.filter(i=>!fixed(i)),add);p.append(S.mark)}
+ if(same&&e.quiet){S.mark=was.mark;S.mv=(V.stat?Groups.statSwap:regroup)(was.mv,P.filter(i=>!fixed(i)),add);p.append(S.mark)}
  else{
   if(same){was.mv.forEach((c,k)=>(c.dead=1,an(c,[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],260,{delay:Math.min(k*18,160),easing:'ease-in'}).then(()=>c.remove()).catch(()=>c.remove())));S.mark=was.mark;await wait(240)}
   const els=P.filter(i=>!same||!fixed(i)).map(add);S.mv=els.filter(c=>!fixed(c.it));const from={title:'translateY(-50px)',left:'translateX(-70px)',right:'translateX(70px)',legend:'translateY(30px)',up:'translateY(-50px)',down:'translateY(40px)',flat:'scale(.96)'};
-  if(!same){const q=V.own?V.own.cn:null;S.mark=cn(q&&q.v||'dark');if(q)S.mark.style.cssText=`right:auto;left:${q.x-q.w/2}px;top:${q.y-q.h/2}px;width:${q.w}px;height:${q.h}px;rotate:${q.r}rad;filter:opacity(${q.o})`;if(q===false)S.mark.style.display='none';p.append(S.mark);cnIn(S.mark,q&&q.x<960?-80:80,760);an(p,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],560,{easing:'cubic-bezier(.6,0,.2,1)'})}else p.append(S.mark);
-  const t0=same?0:340;for(const c of els){const id=c.it.id;if(id=='bg')continue;const r=id=='row'||id=='head';an(c,[{opacity:0,transform:r?away(c):from[id]},{opacity:1,transform:'none'}],460,{delay:t0+(r?turn(c):id=='legend'?520:60)})}}
+  if(zoom){S.mark=was.mark;p.append(S.mark);zoomStats(was,S,V,els)}
+  else{
+   if(!same){const q=V.own?V.own.cn:null;S.mark=cn(q&&q.v||'dark');if(q)S.mark.style.cssText=`right:auto;left:${q.x-q.w/2}px;top:${q.y-q.h/2}px;width:${q.w}px;height:${q.h}px;rotate:${q.r}rad;filter:opacity(${q.o})`;if(q===false)S.mark.style.display='none';p.append(S.mark);cnIn(S.mark,q&&q.x<960?-80:80,760);an(p,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],560,{easing:'cubic-bezier(.6,0,.2,1)'})}else p.append(S.mark);
+   const t0=same?0:340;for(const c of els){const id=c.it.id;if(id=='bg')continue;const r=id=='row'||id=='head';an(c,[{opacity:0,transform:r?away(c):from[id]},{opacity:1,transform:'none'}],460,{delay:t0+(r?turn(c):id=='legend'?520:60)})}
+  }}
  await wait(e.secs*1000-(same?240:0)-LEAVE);GS=null;await leave(S);p.remove()}
 // one group: row after row from the side. All groups: card after card from below
 const LEAVE=1000,away=c=>c.it.solo?'translateX(70px)':'translateY(46px)',turn=c=>c.it.solo?c.it.k*60:c.it.g*70;
@@ -269,12 +293,22 @@ const start=f=>{clear();f().catch(e=>{if(e!==STOP)console.error(e)})};
 function load(){ // fetch the newest line-ups and get every picture ready before it is needed
  ready=new Promise(done=>{keep.push(cn('dark'),cn('light'));const j=document.createElement('script');j.src='match/data.js?'+Date.now();j.onerror=done;j.onload=async()=>{j.remove();M=window.MATCH;if(!M||!M.home)return done();await dressUp(M.theme||null,M.board);
   const T=[M.home,M.away];T.forEach(t=>t.accent=accent(t.color));T.forEach(t=>t.players.forEach(q=>{q.line??={GK:0,DEF:1,MID:2,ATT:3}[q.group];q.num??=''}));
-  const pics=T.flatMap(t=>[t.badge,t.managerImg,...t.players.map(p=>p.img)]).filter(Boolean).map(u=>{const i=new Image();i.src=u;return i});
+  const intro=M.intro;const pics=T.flatMap(t=>[t.badge,t.managerImg,...t.players.map(p=>p.img)]).concat(intro?[intro.background||intro.look?.full||intro.look?.bg,intro.logo||intro.defaultLogo]:[]).filter(Boolean).map(u=>{const i=new Image();i.src=u;return i});
   await Promise.all(pics.map(i=>i.decode().catch(()=>{})));keep=pics;done()};document.head.append(j)});return ready}
 async function lineups(){
- await Promise.race([ready,wait(1200)]);if(!M||!M.home)return;let n=0;
+ const run=gen;await Promise.race([ready,wait(1200)]);if(run!==gen||!M||!M.home)return;let n=0;
+ if(M.intro?.enabled&&window.MatchIntro){
+   await playIntro(M);
+   if(run!==gen)return;
+ }
  for(const k of['home','away'])if(M[k].players.length){if(n++)await wait(700);await team(k,k=='away'&&M.reverseAway)}}
+async function playIntro(match){
+ const surface=el("match-opening");st0.append(surface);
+ try{await MatchIntro.play(surface,match,wait)}catch(e){if(e===STOP)throw e;console.error(e)}
+ finally{surface.remove()}
+}
 addEventListener('czdata',load);
+addEventListener('czintro',e=>start(()=>playIntro(e.detail)));
 addEventListener('czshow',()=>start(lineups));
 addEventListener('czevent',e=>{const d=e.detail;if(d.type=='group'){if(GS&&GS.p.isConnected){gen++;st0.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}})}else clear();d.gen=gen;group(d).catch(x=>{if(x!==STOP)console.error(x)});return}start(async()=>{await Promise.race([ready,wait(900)]);return d.type=='score'?scoreCard(d):strip(d)})});
 addEventListener('czhide',()=>{const S=GS;GS=null;const g=++gen;if(S&&S.p.isConnected){st0.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}});leave(S).then(()=>{if(g==gen)clear()}).catch(()=>{});return}st0.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).finished.then(()=>{if(g==gen)clear()})});

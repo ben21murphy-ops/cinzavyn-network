@@ -20,7 +20,7 @@ local TICK = 200
 local WINDOWS = ffi.os == "Windows"
 local PORT, port = 47810, nil
 
-local showing, ticks, total_ticks, last_press = nil, 0, 0, 0   -- showing: nil, "lineup", "event" or "closing"
+local showing, ticks, total_ticks, last_press = nil, 0, 0, 0   -- showing: nil, "intro", "lineup", "event" or "closing"
 local hotkey
 
 local function log(m) obs.script_log(obs.LOG_INFO, m) end
@@ -95,7 +95,9 @@ end
 -- the banner along the bottom: off while line-ups or a score, half-time or full-time card are up, and whenever it is switched off on the website
 local BANNER, banner_now, score_card, long_exit = "Banner", nil, false, false
 local function banner(start)
-  local on = get_note("cz_banner") ~= "off" and not (showing == "lineup" and ticks >= 3) and not (showing == "event" and score_card) -- 3: the line-ups have just covered it
+  -- Match announcements clear the banner but leave the small score visible.
+  local blocked = showing == "event" or showing == "closing" or ((showing == "lineup" or showing == "intro") and ticks >= 3)
+  local on = get_note("cz_banner") ~= "off" and not blocked
   if on == banner_now and not start then return end
   if start or banner_now ~= nil then banner_now = on set_layer(BANNER, on) end
 end
@@ -103,7 +105,7 @@ end
 -- the small scoreboard in the corner: its own layer, under the replay and the line-ups. It is made the first time it is switched on
 local BOARD, covered = "Scoreboard", false
 local function cover()
-  local now = (showing == "lineup" and ticks >= 3) or (showing == "event" and score_card) or false
+  local now = ((showing == "lineup" or showing == "intro") and ticks >= 3) or (showing == "event" and score_card) or false
   if now ~= covered then covered = now tell("czcover", now and '{"on":true}' or '{"on":false}', BOARD) end
 end
 
@@ -162,7 +164,7 @@ local function put_on(kind, secs)
   total_ticks = math.ceil(math.min(secs, 300) * 1000 / TICK)
   if not set_layer(LINEUP, true) then return "The Lineups source is missing from the scene called Scene." end
   showing, ticks, long_exit = kind, 0, false
-  note("cz_busy", kind)
+  note("cz_busy", kind == "intro" and "lineup" or kind)
 end
 
 -- returns nil when shown, or the reason it can't be
@@ -182,7 +184,7 @@ local function on_hotkey(pressed)
   local now = obs.os_gettime_ns() / 1000000
   if now - last_press < 500 then return end
   last_press = now
-  if showing == "lineup" or showing == "event" then hide() return end
+  if showing == "lineup" or showing == "intro" or showing == "event" then hide() return end
   local why = show()
   if why then log(why) end
 end
@@ -644,7 +646,7 @@ local function reply(code, kind, body)
 end
 local function send_json(s) return reply(200, "json", s) end
 
-local FILES = { ["/theme.css"] = true, ["/kit.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
+local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
   ["/match/data.js"] = true, ["/sw.js"] = true, ["/icon-192.png"] = true, ["/icon-512.png"] = true, ["/icon-mask.png"] = true }
 
 local function file(path)
@@ -696,6 +698,25 @@ local function handle(method, path, query, head, body)
     local ok = write(MATCH .. "match.json", state) and write(MATCH .. "data.js", "window.MATCH_SECS=" .. secs .. ";window.MATCH=" .. show_data .. ";\n")
     tell("czdata") -- the page gets the new line-ups ready in advance
     return ok and send_json("{}") or reply(500, "json", "{}")
+  elseif path == "/intro" or path == "/intro-off" then
+    -- A separate snapshot keeps the regular line-up settings and duration intact.
+    local why = nil
+    if path == "/intro-off" then
+      if showing == "intro" then hide() end
+    elseif layer_on(REPLAY) then why = "A replay is on screen right now."
+    elseif showing == "lineup" or showing == "event" then why = "Take the current graphic off first."
+    elseif showing ~= "intro" then
+      local duration, payload = body:match("^([%d%.]+)\n(.*)$")
+      local secs = tonumber(duration)
+      local data = secs and secs >= 6 and secs <= 37 and obs.obs_data_create_from_json(payload)
+      if not data then return reply(400, "json", "{}") end
+      obs.obs_data_release(data)
+      why = put_on("intro", secs)
+      if not why then tell("czintro", payload) end
+    end
+    return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
+  elseif showing == "intro" and (path == "/show" or path == "/event") then
+    return send_json('{"on":"intro","why":"Stop the intro first."}')
   elseif path == "/show" then
     local why = nil
     if showing ~= "lineup" then why = show() end

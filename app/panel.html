@@ -95,7 +95,19 @@ input[type=range]{padding:0;accent-color:var(--green)}
 @media(max-width:700px){.pk{grid-template-columns:1fr}.sc{gap:8px;padding:10px}.sc .n{font-size:22px}}
 .al.board{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}.al.sboard .ath>img:first-child{aspect-ratio:1000/88;background:#3E7A45}.al.sboard .ath .acn{left:2.07%;right:auto;top:12.5%;height:70.4%}.al.sboard .ath .alg{left:.8%;width:8%;top:11%;height:78%}
 .sbc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 16px;padding:12px;background:var(--deep)}.sbc output{font-size:34px;font-weight:800;min-width:104px;text-align:center;background:#fff;color:var(--navy);line-height:44px}.sbc select{width:92px}.sbc .go{min-height:44px;height:44px;font-size:inherit;padding:0 18px}.sbc input[type=text]{width:88px;text-align:center}.sbc label{margin:0}.sbc .sp{margin-left:14px}.sbc button[aria-pressed=true]{background:var(--orange);color:#fff}
-.plc{display:grid;grid-template-columns:minmax(0,620px) minmax(220px,1fr);gap:20px;margin:12px 0 4px}.plv{position:relative;aspect-ratio:16/9;background:linear-gradient(#3E7A45,#2F6137);overflow:hidden;cursor:grab;touch-action:none}.plv:active{cursor:grabbing}.plv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none;color-scheme:light}.plv i{position:absolute;inset:0}.plc h3{margin:0 0 8px;font-size:20px}@media(max-width:800px){.plc{grid-template-columns:1fr}}
+.plc{display:grid;grid-template-columns:minmax(0,620px) minmax(220px,1fr);gap:20px;margin:12px 0 4px}.plv{position:relative;aspect-ratio:16/9;background:linear-gradient(#3E7A45,#2F6137);overflow:hidden;cursor:grab;touch-action:none}.plv:active{cursor:grabbing}.plv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none;color-scheme:light}.plv i{position:absolute;cursor:grab;touch-action:none;border-radius:2px;outline:2px solid #fff9;outline-offset:3px}
+.plv i:hover,.plv i:focus-visible,.plv i:active{outline-color:#4fffc1;box-shadow:0 0 0 4px #07162f77;cursor:grab}
+.plv i:active{cursor:grabbing}.plv{cursor:crosshair;user-select:none}
+.plc .sb-size{display:flex;align-items:center;gap:14px;margin-top:15px}.sb-size output{color:#67efc6;font-weight:700}
+.plc .sb-pos{color:var(--soft);font-variant-numeric:tabular-nums}
+.sb-clock{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sb-options{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sb-options label{margin:0 4px 0 0}
+.sb-options input{width:100px;text-align:center;font-weight:700}
+.sb-options button[aria-pressed=true]{background:var(--green);color:var(--deep)}
+.sb-rate{color:#67efc6;font-weight:600;font-variant-numeric:tabular-nums}
+.sb-clock output{display:block;margin-top:8px;font-size:17px}
+.pk .l button.sent-off{box-shadow:inset 0 4px #ff3049}.pk .l button.sent-off span:before{content:"";display:inline-block;width:9px;height:13px;background:#ff243c;border-radius:1px;margin-right:5px}.plc h3{margin:0 0 8px;font-size:20px}@media(max-width:800px){.plc{grid-template-columns:1fr}}
 .al.board .ath>img:first-child{aspect-ratio:7/3}.smp{position:absolute;inset:0;width:100%;height:100%}.al.board .ath .acn{right:2.4%;top:2.8%;height:11.7%}.al.board .ath .alg{left:42.14%;width:15.7%;top:67.2%;height:21%}.estage.board canvas{width:min(100%,calc((100vh - 420px)*7/3));min-width:min(100%,720px);margin:auto}
 .pick.gp{display:block}.gh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.gh b{font-size:24px;margin-right:auto}.gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.gs .slot{grid-template-columns:52px minmax(0,1fr);padding:8px}.gs .cr{width:52px;height:52px;padding:4px}
 .gset{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gset>.go{height:44px;min-height:44px;font-size:inherit;padding:0 18px}.gset button[aria-pressed=true],.gv button[aria-pressed=true]{background:#fff;color:var(--navy)}
@@ -107,8 +119,8 @@ input[type=range]{padding:0;accent-color:var(--green)}
 #upd{margin:0;padding:8px 20px;background:#12B57C;color:#06123A;font-weight:700}
 @media(max-width:1900px){header nav button{padding:0 12px}}@media(max-width:1780px){h1{font-size:24px;letter-spacing:0}header{column-gap:8px;padding-left:14px;padding-right:14px}header nav{gap:4px}header button,header nav button{padding:0 9px;font-size:17px;letter-spacing:0}#live{font-size:18px;padding:0 14px}#msg{font-size:16px}}
 .gr input::-webkit-inner-spin-button,.gr input::-webkit-outer-spin-button{appearance:none;margin:0}.gr input{appearance:textfield}
-</style></head><body>
-<header><h1>cinzavyn Network</h1><nav aria-label="Pages"><button id="t1" aria-pressed="true">Line-ups</button><button id="t3" aria-pressed="false">Teams</button><button id="t7" aria-pressed="false">Groups</button><button id="t2" aria-pressed="false">Match</button><button id="t4" aria-pressed="false">Banners</button><button id="t5" aria-pressed="false">Replays</button><button id="t6" aria-pressed="false">Full time board</button><button id="t8" aria-pressed="false">Scoreboards</button></nav><span id="msg" role="status"></span><button id="prev">Preview</button><button id="bon" hidden>Hide banner</button><button id="rep" aria-pressed="false">Instant replay</button><button id="live" aria-pressed="false">Show line-ups</button></header><p id="upd" hidden role="status">A new version is ready. Close OBS and open it again when you’re not live.</p>
+</style><link rel="stylesheet" href="/intro.css"><link rel="stylesheet" href="/stats.css"></head><body>
+<header><h1>cinzavyn Network</h1><nav aria-label="Pages"><button id="t1" aria-pressed="true">Line-ups</button><button id="t3" aria-pressed="false">Teams</button><button id="t7" aria-pressed="false">Groups</button><button id="t9" aria-pressed="false">Stats</button><button id="t2" aria-pressed="false">Match</button><button id="t4" aria-pressed="false">Banners</button><button id="t5" aria-pressed="false">Replays</button><button id="t6" aria-pressed="false">Full time board</button><button id="t8" aria-pressed="false">Scoreboards</button></nav><span id="msg" role="status"></span><button id="prev">Preview</button><button id="bon" hidden>Hide banner</button><button id="rep" aria-pressed="false">Instant replay</button><button id="live" aria-pressed="false">Show line-ups</button></header><p id="upd" hidden role="status">A new version is ready. Close OBS and open it again when you’re not live.</p>
 <div id="a3" hidden><span></span><button id="a3b">Set it up</button></div>
 <dialog id="kd" aria-labelledby="kdh"><form method="dialog" class="kf"><h2 id="kdh">Real 3D avatars</h2>
 <p>Roblox only gives out 3D hair, hats and heads with a free key from your own account. You do this once.</p>
@@ -125,6 +137,7 @@ input[type=range]{padding:0;accent-color:var(--green)}
  <label class="chk"><input type="checkbox" id="rev">Away team goes attack first</label>
  <div><button id="swap">Swap home and away</button></div>
 </div>
+<div id="match-intro"></div>
 <main class="teams" id="teams"></main></div>
 <div id="tm" hidden>
  <div class="pick" role="group" aria-label="Chosen teams"></div>
@@ -135,7 +148,7 @@ input[type=range]{padding:0;accent-color:var(--green)}
  <p id="tn" role="status"></p><div class="tg" id="tg"></div><div class="mo"><button id="tmore" hidden>Show more</button></div>
  <p class="by">Club lists from Wikidata, crests from Wikipedia, futsal logos from lnfoficial.com.br. The crests belong to the clubs.</p>
 </div>
-<div id="bn" hidden></div><div id="sk" hidden></div><div id="bd" hidden></div><div id="so" hidden></div><div id="gr" hidden></div>
+<div id="bn" hidden></div><div id="sk" hidden></div><div id="bd" hidden></div><div id="so" hidden></div><div id="gr" hidden></div><div id="stats" hidden></div>
 <div id="mt" hidden>
  <div class="sc"><div class="n" id="nh"></div><div class="m"><button id="hm" aria-label="Home score down">&minus;</button><output id="sh">0</output><button id="hp" aria-label="Home score up">+</button><span aria-hidden="true">&ndash;</span><button id="am" aria-label="Away score down">&minus;</button><output id="sa">0</output><button id="ap" aria-label="Away score up">+</button></div><div class="n" id="na"></div></div>
  <div class="sbc" id="sbc" role="group" aria-label="Scoreboard and clock"></div>
@@ -148,7 +161,8 @@ input[type=range]{padding:0;accent-color:var(--green)}
 </div>
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp" class="sr" tabindex="-1" aria-label="Team badge file">
 <dialog id="pv" aria-label="Preview"><div class="v"></div><div class="b"><span>Only you can see this. It isn’t on stream.</span><button id="pa">Play again</button><button id="pc">Close</button></div></dialog>
-<script src="/three.js"></script><script src="/flags.js"></script><script src="/poses.js"></script><script src="/kit.js"></script><script src="/fzstd.js"></script><script src="/avatar.js"></script><script src="/teams.js"></script><script src="/art.js"></script><script src="/groups.js"></script><script src="/gtab.js"></script><script src="/stab.js"></script>
+<script src="/three.js"></script><script src="/flags.js"></script><script src="/poses.js"></script><script src="/kit.js"></script><script src="/fzstd.js"></script><script src="/avatar.js"></script><script src="/teams.js"></script><script src="/art.js"></script><script src="/groups.js"></script><script src="/gtab.js"></script><script src="/stats.js"></script><script src="/stab.js"></script>
+<script src="/intro.js"></script><script src="/intro-editor.js"></script>
 <script>
 const FORMS={5:['1-2-1','2-1-1','2-2','1-1-2','3-1'],6:['2-2-1','2-1-2','3-1-1','1-3-1','2-1-1-1'],7:['2-3-1','3-2-1','2-2-2','3-1-2','2-1-2-1','3-1-1-1'],8:['3-3-1','2-4-1','3-2-2','2-3-2','3-1-2-1'],11:['4-2-3-1','4-1-4-1','4-3-3','4-4-2','4-2-2-2','4-1-2-1-2','3-5-2','3-4-3','3-4-2-1','5-3-2','5-4-1']};
 const POS={GK:['GK'],DEF:['CB','LB','RB','LWB','RWB','SW','FIXO'],MID:['CM','CDM','CAM','LM','RM','ALA','LW','RW'],ATT:['ST','LW','RW','CF','PIV']};
@@ -183,11 +197,20 @@ async function push(){clearTimeout(saveT);saveT=0;
   players:(N=>slots(T).map(s=>({s,p:T.players[s.i]})).filter(({p})=>p.who||p.name).map(({s,p})=>({pos:p.pos||s.d,group:s.g,line:s.line,k:s.k||0,of:s.of||1,num:N[s.i],flag:p.flag,cap:p.cap,name:p.name||p.user||p.who,user:p.user,img:p.img})))(numbers(T))});
  const m={title:S.title,venue:S.venue,secs:S.secs,cardSecs:4,sheetSecs:S.sheet,reverseAway:S.reverse,theme:window.Art&&Art.look?Art.look():null,board:S.board||null,home:out(S.home),away:out(S.away)};
  let secs=0;for(const T of[m.home,m.away]){const g=new Set(T.players.map(p=>p.line)).size;if(g)secs+=g*(S.secs+.2)+S.sheet+6.8}
+ if(window.IntroEditor&&S.intro?.enabled){
+   m.intro=IntroEditor.data();
+   for(const k of ["home","away"]){
+     if(!S[k].name.trim())m[k].name=MatchIntro.term(m.intro.language,k);
+     if(!short(S[k]))m[k].short=m[k].name.slice(0,3).toUpperCase();
+   }
+   secs+=MatchIntro.seconds(m.intro);
+ }
  if(secs)secs+=1;
- try{await api('/state',{method:'POST',body:JSON.stringify(S)+'\n'+secs.toFixed(1)+'\n'+JSON.stringify(m)});count();window.ScoreTab&&ScoreTab.send()}catch{say('Not saved. Is OBS open?')}}
+ window.IntroEditor?.refresh();
+ try{await api('/state',{method:'POST',body:JSON.stringify(S)+'\n'+secs.toFixed(1)+'\n'+JSON.stringify(m)});count();window.Art?.syncBanner?.();window.ScoreTab&&ScoreTab.send()}catch{say('Not saved. Is OBS open?')}}
 function count(){const c=T=>slots(T).filter(s=>T.players[s.i].who&&T.players[s.i].state!='missing').length;const bad=[S.home,S.away].flatMap(T=>slots(T).map(s=>T.players[s.i])).filter(p=>p.who&&p.state=='missing').length;say(`Saved. Home ${c(S.home)}/${S.size}, away ${c(S.away)}/${S.size}${bad?`. ${bad} not found`:''}`)}
 let busyUntil=0;
-function setLive(v){if(v!='event')window.gLive=null;if(live&&!v&&/ on\.$/.test($('#msg').textContent))say('');live=v;const b=$('#live'),on=v=='lineup';b.setAttribute('aria-pressed',on);b.textContent=on?'Take line-ups off':'Show line-ups';$('#off').disabled=v!='event'}
+function setLive(v){if(v!='event')window.gLive=null;if(live&&!v&&/ on\.$/.test($('#msg').textContent))say('');live=v;window.IntroEditor?.setOutput(v);const b=$('#live'),on=v=='lineup';b.disabled=v=='intro';b.setAttribute('aria-pressed',on);b.textContent=on?'Take line-ups off':'Show line-ups';$('#off').disabled=v!='event'}
 function find(p,box,fresh,keepName){ // look the player up, then fill in the avatar and name
  clearTimeout(timers.get(p));const who=p.who.trim().replace(/^@/,'');
  const same=()=>p.who.trim().replace(/^@/,'')==who;
@@ -275,11 +298,11 @@ setInterval(async()=>{if(Date.now()<busyUntil)return;try{const r=await api('/sta
 /* ---- replay button, preview, app */
 /* the banner at the bottom of the stream: hides by itself during line-ups, this button switches it off altogether */
 let banBusy=0,banOn=true;function setBan(v){if(v==null||Date.now()<banBusy)return;banOn=v;const b=$('#bon');b.hidden=false;b.textContent=v?'Hide banner':'Show banner'}
-$('#bon').onclick=async()=>{const v=!banOn;setBan(v);banBusy=Date.now()+1200;try{await api('/bannershow?on='+(v?1:0),{method:'POST'});say(v?(live=='lineup'?'The banner comes back after the line-ups.':'Banner on.'):'Banner off.')}catch{banBusy=0;say('Can’t reach OBS. Is it open?')}};
+$('#bon').onclick=async()=>{const v=!banOn;setBan(v);banBusy=Date.now()+1200;try{await api('/bannershow?on='+(v?1:0),{method:'POST'});say(v?(live=='intro'?'The banner comes back after the intro.':live=='lineup'?'The banner comes back after the line-ups.':'Banner on.'):'Banner off.')}catch{banBusy=0;say('Can’t reach OBS. Is it open?')}};
 let repBusy=0;function setRep(v){if(Date.now()<repBusy)return;const b=$('#rep');b.setAttribute('aria-pressed',v=='replay');b.disabled=v=='wait';b.textContent=v=='replay'?'Take replay off':v=='saving'?'Cancel replay':v=='wait'?'Replay recharging':'Instant replay'}
-$('#rep').onclick=async()=>{const on=$('#rep').textContent=='Instant replay';if(on&&live=='lineup')return say('Take the line-ups off first.');setRep(on?'saving':'');repBusy=Date.now()+1200;try{await api('/replay',{method:'POST'})}catch{say('Can’t reach OBS. Is it open?')}};
+$('#rep').onclick=async()=>{const on=$('#rep').textContent=='Instant replay';if(on&&live=='intro')return say('Stop the intro first.');if(on&&live=='lineup')return say('Take the line-ups off first.');setRep(on?'saving':'');repBusy=Date.now()+1200;try{await api('/replay',{method:'POST'})}catch{say('Can’t reach OBS. Is it open?')}};
 const pv=$('#pv'),playPv=async()=>{if(saveT)await push();const v=pv.querySelector('.v'),f=document.createElement('iframe');f.title='Line-ups preview';f.src='/show.html?'+Date.now();const size=()=>f.style.transform=`scale(${v.clientWidth/1920})`;f.onload=()=>{size();setTimeout(()=>f.contentWindow&&f.contentWindow.dispatchEvent(new Event('czshow')),500)};v.replaceChildren(f);onresize=size};
-$('#prev').onclick=()=>{if(![S.home,S.away].some(T=>slots(T).some(s=>T.players[s.i].who||T.players[s.i].name)))return say('Add some players first.');pv.showModal();playPv()};$('#pa').onclick=playPv;$('#pc').onclick=()=>pv.close();pv.onclose=()=>pv.querySelector('.v').replaceChildren();
+$('#prev').onclick=()=>{if(!S.intro?.enabled&&![S.home,S.away].some(T=>slots(T).some(s=>T.players[s.i].who||T.players[s.i].name)))return say('Add some players first.');pv.showModal();playPv()};$('#pa').onclick=playPv;$('#pc').onclick=()=>pv.close();pv.onclose=()=>pv.querySelector('.v').replaceChildren();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* ---- kits */
 const texCache=new Map,badgePics={};
@@ -352,28 +375,41 @@ const scorers=k=>{const m=new Map;for(const l of S.log)if((l.type=='goal'&&l.tea
 async function fire(e){window.gLive=null;const secs=e.type=='score'?9:e.type=='star'?8:6,full={...e,secs,home:brief(S.home),away:brief(S.away),score:S.score,scorers:{home:scorers('home'),away:scorers('away')}};
  busyUntil=Date.now()+1500;try{const r=await api('/event'+(S.auto&&(e.type=='goal'||e.type=='own')?'?replay=1':''),{method:'POST',body:(secs+.4).toFixed(1)+'\n'+JSON.stringify(full)});setLive(r.on);tip(r.why||'')}catch{tip('Can’t reach OBS. Is it open?')}}
 function tip(t){$('#tip').textContent=t||(act=='sub'?(off?`${off.p.name||off.p.who} is coming off. Now pick who comes on.`:'Pick the player coming off.'):`${ACTS[act]}: click the player${act=='goal'||act=='own'?'. It adds to the score and shows on stream straight away.':' to show it on stream.'}`)}
+// Identify a dismissal by the player, even when their displayed name changes.
+function redId(k,p){
+ if(!p)return '';
+ const id=String(p.who||p.user||'').trim().toLowerCase();
+ if(id)return 'user:'+id;
+ return S[k].players.includes(p)?'starter:'+S[k].players.indexOf(p):'bench:'+S[k].subs.indexOf(p);
+}
+function sentOff(k,p){
+ const id=redId(k,p);
+ return !!id&&S.log.some(l=>l.type==='red'&&l.team===k&&(l.player?l.player===id:l.name&&l.name===(p.name||p.user||p.who)));
+}
 function pick(k,p){
+ if(act==='red'&&sentOff(k,p)){tip('This player already has a red card. Use Undo last to correct the latest event.');return}
  const n=p?p.name||p.user||p.who:'';
  if(act=='sub'){if(!off||off.k!=k){off=p&&{k,p};match();return}if(off.p==p){off=null;match();return}
   S.log.push({type:'sub',team:k,name:n,name2:off.p.name||off.p.who});fire({type:'sub',team:k,name:n,name2:off.p.name||off.p.who,img:p.back||p.img});off=null}
- else{if(act=='goal')S.score[k=='home'?0:1]++;if(act=='own')S.score[k=='home'?1:0]++;S.log.push({type:act,team:k,name:n});fire({type:act,team:k,name:n,img:p?p.back||p.img:''})}
+ else{if(act=='goal')S.score[k=='home'?0:1]++;if(act=='own')S.score[k=='home'?1:0]++;S.log.push({type:act,team:k,name:n,...(act==='red'&&p?{player:redId(k,p)}:{})});fire({type:act,team:k,name:n,img:p?p.back||p.img:''})}
+ if(act==='goal'||act==='own'||act==='red')window.ScoreTab?.send();
  match();save()}
 function match(){
  window.ScoreTab&&ScoreTab.bar();$('#nh').textContent=brief(S.home).name;$('#na').textContent=brief(S.away).name;$('#sh').textContent=S.score[0];$('#sa').textContent=S.score[1];$('#ar').checked=S.auto;
  $('#acts').replaceChildren(...Object.entries(ACTS).map(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==act);b.onclick=()=>{act=k;off=null;match();[...$('#acts').children].find(x=>x.textContent==t).focus()};return b}));
  $('#pk').replaceChildren(...['home','away'].map(k=>{const T=S[k],e=document.createElement('section');e.style.setProperty('--c',T.color);const h=document.createElement('h2');h.style.marginTop=0;h.textContent=brief(T).name;const l=document.createElement('div');l.className='l';
-  const add=(p,t)=>{const b=document.createElement('button');b.innerHTML=p&&p.img?'':SIL;if(p&&p.img)b.append(Object.assign(new Image(),{src:'/'+p.img,alt:''}));const s=document.createElement('span');s.textContent=t;b.append(s);if(off&&off.p==p)b.setAttribute('aria-pressed',true);b.onclick=()=>pick(k,p);l.append(b)};
+  const add=(p,t)=>{const b=document.createElement('button');b.innerHTML=p&&p.img?'':SIL;if(p&&p.img)b.append(Object.assign(new Image(),{src:'/'+p.img,alt:''}));const s=document.createElement('span');s.textContent=t;b.append(s);if(sentOff(k,p)){b.classList.add('sent-off');b.title='Sent off';if(act==='red')b.disabled=true}if(off&&off.p==p)b.setAttribute('aria-pressed',true);b.onclick=()=>pick(k,p);l.append(b)};
   slots(T).map(s=>T.players[s.i]).concat(T.subs).filter(p=>p.who||p.name).forEach(p=>add(p,p.name||p.user||p.who));if(act!='sub'&&act!='star')add(null,'No name');e.append(h,l);return e}));
  $('#log').replaceChildren(...S.log.slice(-8).reverse().map(l=>{const e=document.createElement('li');e.textContent=`${ACTS[l.type]}: ${l.type=='sub'?`${l.name} on for ${l.name2}`:l.name||'no name'} (${brief(S[l.team]).name})`;return e}));
  $('#undo').disabled=!S.log.length;tip()}
-const bump=(i,d)=>()=>{S.score[i]=Math.max(0,S.score[i]+d);match();save()};
+const bump=(i,d)=>()=>{S.score[i]=Math.max(0,S.score[i]+d);window.ScoreTab?.send();match();save()};
 $('#hm').onclick=bump(0,-1);$('#hp').onclick=bump(0,1);$('#am').onclick=bump(1,-1);$('#ap').onclick=bump(1,1);
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s!='Score'&&window.ScoreTab)ScoreTab.pause();fire({type:'score',label:b.dataset.s})});
 $('#off').onclick=()=>{setLive('');busyUntil=Date.now()+1500;api('/hide',{method:'POST'}).catch(()=>{})};
-$('#undo').onclick=()=>{const l=S.log.pop();if(l&&(l.type=='goal'||l.type=='own')){const i=(l.team=='home')==(l.type=='goal')?0:1;S.score[i]=Math.max(0,S.score[i]-1)}match();save()};
+$('#undo').onclick=()=>{const l=S.log.pop();if(l&&(l.type=='goal'||l.type=='own')){const i=(l.team=='home')==(l.type=='goal')?0:1;S.score[i]=Math.max(0,S.score[i]-1)}window.ScoreTab?.send();match();save()};
 $('#nm').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){S.score=[0,0];S.log=[];window.ScoreTab&&ScoreTab.reset();match();save();delete b.dataset.sure;b.textContent='New match'}else{b.dataset.sure=1;b.textContent='Press again to reset score';setTimeout(()=>{delete b.dataset.sure;b.textContent='New match'},3000)}};
 $('#ar').onchange=e=>{S.auto=e.target.checked;save()};
-const TABS=[['t1','lu'],['t3','tm'],['t2','mt'],['t4','bn'],['t5','sk'],['t6','bd'],['t8','so'],['t7','gr']];for(const[i,o]of TABS)$('#'+i).onclick=()=>{for(const[a,b]of TABS){$('#'+a).setAttribute('aria-pressed',a==i);$('#'+b).hidden=b!=o}if(o=='mt')match();if(o=='tm')openTeams();if(o=='bn')art('banner',o);if(o=='sk')art('skin',o);if(o=='bd')art('board',o);if(o=='so')art('sboard',o);if(o=='gr')window.GroupTab?GroupTab.open():art('groups',o);if(o!='tm'&&P.grp){P.grp=null}};
+const TABS=[['t1','lu'],['t3','tm'],['t2','mt'],['t4','bn'],['t5','sk'],['t6','bd'],['t8','so'],['t7','gr'],['t9','stats']];for(const[i,o]of TABS)$('#'+i).onclick=()=>{for(const[a,b]of TABS){$('#'+a).setAttribute('aria-pressed',a==i);$('#'+b).hidden=b!=o}if(o=='lu')window.IntroEditor?.returnTo();else window.IntroEditor?.leave();if(o=='mt')match();if(o=='tm')openTeams();if(o=='bn')art('banner',o);if(o=='sk')art('skin',o);if(o=='bd')art('board',o);if(o=='so')art('sboard',o);if(o=='stats')StatsTab.open();if(o=='gr')window.GroupTab?GroupTab.open():art('groups',o);if(o!='tm'&&P.grp){P.grp=null}};
 /* ---- Teams tab: pick two clubs, then Update */
 const OLD=!window.Teams,OLDT='Close OBS and open it again to finish the update.';if(OLD)window.Teams={REGIONS:{},ALL:{},HOME:[],NATIONS:[],FUTSAL:[],lists:new Map,local:()=>[],online:async()=>[]};
 const P={home:null,away:null,side:'home',q:'',w:'',lg:'',show:60,list:[]};let seen=null,loading=false;
@@ -424,5 +460,5 @@ async function preload(){if(loading)return;loading=true;const q=[...new Set(['Q1
 /* ---- Banner and Replay skin tabs live in art.js */
 function art(k,o){if(window.Art&&k!='groups')return Art.open(k);const e=$('#'+o);e.replaceChildren(mk('p',null,OLDT))}
 let s0=false;(async()=>{try{const s=await api('/state'),k=await api('/key').catch(()=>({on:false,old:true}));K3={on:k.on,problem:k.problem||'',old:k.old};s0=true;if(s.home){S={...S,...s};for(const k of['home','away']){const d=team('#12B57C','#FF5A14');S[k]={...d,...S[k]};S[k].ids={...d.ids,...S[k].ids};if(S[k].kit!='own')S[k].kit='ids';S[k].subs=bench().map((b,i)=>({...b,...S[k].subs[i]}));S[k].manager={...one(),...S[k].manager};S[k].players=blank().map((b,i)=>({...b,...S[k].players[i]}))}}count()}catch{say('Can’t reach OBS. Is it open?')}
- if(!FORMS[S.size])S.size=7;for(const k of['home','away'])if(!FORMS[S.size].includes(S[k].form))S[k].form=FORMS[S.size][0];render();setK3({...K3,first:true});if(S.home.name||S.away.name||[S.home,S.away].some(T=>T.players.some(p=>p.who)))save();if(window.Art&&Art.first&&s0)Art.first()})();
+ if(!FORMS[S.size])S.size=7;for(const k of['home','away'])if(!FORMS[S.size].includes(S[k].form))S[k].form=FORMS[S.size][0];render();setK3({...K3,first:true});if(s0&&!$('#stats').hidden)StatsTab.open();if(s0&&window.MatchIntro&&window.IntroEditor&&window.Art?.introThemes)IntroEditor.mount();if(S.intro?.enabled||S.home.name||S.away.name||[S.home,S.away].some(T=>T.players.some(p=>p.who)))save();if(window.Art&&Art.first&&s0)Art.first()})();
 </script></body></html>
