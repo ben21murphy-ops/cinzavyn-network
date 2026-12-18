@@ -27,7 +27,7 @@ function turn(on){if(on==up)return;up=on;const g=++gen,a=[];b.style.visibility='
  for(const k in P){const[c,d,t]=P[k],e=$(k);if(k=='x'&&!D.extra)continue;e.getAnimations().forEach(q=>q.cancel());a.push(e.animate(on?[{clipPath:c},{clipPath:'inset(0 0 0 0)'}]:[{clipPath:'inset(0 0 0 0)'},{clipPath:c}],{duration:on?t:t*.55,delay:on?d:(620-d)*.35,easing:on?OUT:IN,fill:'both'}).finished)}
  if(!on)Promise.all(a).then(()=>{if(g==gen)b.style.visibility='hidden'}).catch(()=>{})}
 async function set(d){const first=!D,q=D;D=d;
- if(d.src!=pic){const i=new Image;i.src=d.src;try{await i.decode()}catch{}if(D!=d)return;pic=d.src;for(const k of['l','c','n'])$(k).style.backgroundImage=`url("${d.src}")`}
+ if(d.src!=pic){const i=new Image;i.src=d.src;let ok=true;try{await i.decode()}catch{ok=false}if(D!=d)return;if(ok)pic=d.src;else setTimeout(()=>{if(D==d)set(d)},3000);for(const k of['l','c','n'])$(k).style.backgroundImage=`url("${d.src}")`}
  b.className=d.pcs?'pcs':'';try{await Promise.all((d.pcs?['700 52px PM','700 52px PA']:['800 60px BC']).map(f=>document.fonts.load(f)))}catch{}if(D!=d)return;
  b.style.transform=`translate(${d.x}px,${d.y}px) scale(${d.z})`;$('c').style.color=d.kink;$('hn').style.color=$('an').style.color=d.ink;$('hs').style.color=$('as').style.color=d.sink;
  $('hb').style.background=d.home.c;$('ab').style.background=d.away.c;name($('hn'),d.home.s);name($('an'),d.away.s);digit($('hs'),d.score[0],up);digit($('as'),d.score[1],up);
