@@ -1,4 +1,4 @@
-/* One saved player list, shared by all the Stats leaderboards. */
+/* Separate Stats rosters per competition. The original list belongs to PCS Euro S4. */
 window.StatsTab=(()=>{
  const labels={all:'All stats',goals:'Goals',assists:'Assists',clean:'Cleansheets',motm:'MOTM',mentions:'Mentions',
                yellow:'Yellow Cards',red:'Red Cards',total:'Total Cards'};
@@ -34,7 +34,303 @@ window.StatsTab=(()=>{
    ['Türkiye','tr','beastsxc felioudelrey vpemu o_Floor 17cupxc Luccabs161010 bobbiosc_hnz picapaudelrey Izuman4336 5jaosen akaPIaat janeeatsfudge fosdel21 smellypoopoobumbum67'],
    ['Ukraine','ua','prayforleston limonculpa KIBI_YETES Soulaccount Ale_One Naczkaa10 bxzconn ItzRealNexus Enz0_343 goIicia jpjunes xlautty99XRY lazaros1152 prayforslatt']
  ];
- const teamList=squads.map(([team,flag])=>({team,flag}));
+ const pcsId='pcs4',emfId='emfFutsal';
+ const presets=()=>S.statsPresets||[];
+ const custom=()=>presets().find(p=>p.id===S.statsCompetition);
+ function appearance(s){
+   if(!presets().includes(s))return {theme:s.theme,logo:''};
+   if(s.theme!=='colours')return GroupTab.picOf(s.theme);
+   const [base,deep,accent]=s.palette;
+   return {theme:'custom-'+s.palette.join('-'),look:{base,deep,b:base,line:[accent,'#ffffff']},own:{bg:'',pics:[],cn:null},logo:''}
+ }
+ function presetEditor(box,p){
+   const form=mk('form','gset'),title=mk('input'),theme=mk('select'),colours=mk('div','gset'),error=mk('span');
+   form.style.cssText='padding:14px;margin-top:10px;background:var(--deep)';
+   title.id='preset-name';title.required=true;title.maxLength=60;title.placeholder='Preset name';title.value=p?.name||'';
+   title.setAttribute('aria-label','Preset name');title.style.width='min(100%,260px)';
+   theme.id='preset-theme';theme.setAttribute('aria-label','Theme');theme.style.width='min(100%,310px)';
+   const options=new Map([['original','Original blue'],['pcseuro','PCS Euros S4 orange'],...Art.themes(),...Art.groupPics(),['banner','Match current banner'],['colours','Custom colours']]);
+   for(const [id,label] of options)theme.append(new Option(label,id));
+   theme.value=options.has(p?.theme)?p.theme:'original';
+   const inputs=['Rows','Headers','Accent'].map((label,i)=>{
+     const wrap=mk('label',null,label),input=mk('input');input.type='color';
+     input.value=(p?.palette||['#162955','#081432','#40e1ad'])[i];
+     input.style.width='56px';wrap.append(input);colours.append(wrap);return input
+   });
+   theme.onchange=()=>colours.style.display=theme.value==='colours'?'flex':'none';theme.onchange();
+   const submit=mk('button','go',p?'Save preset':'Create preset');submit.type='submit';
+   form.append(title,mk('span',null,'Theme'),theme,colours,submit,button('Cancel',()=>form.remove()));
+   if(p){
+     const del=button('Delete preset',()=>{
+       if(!del.dataset.confirm){del.dataset.confirm='1';del.textContent='Confirm delete with all players';return}
+       S.statsPresets=presets().filter(q=>q!==p);chooseCompetition(pcsId);render()
+     });
+     del.disabled=isLive();form.append(del)
+   }
+   error.setAttribute('role','alert');form.append(error);
+   form.onsubmit=e=>{
+     e.preventDefault();const n=title.value.trim();
+     if(!n||competitions().some(c=>c.id!==p?.id&&c.name.toLowerCase()===n.toLowerCase())){error.textContent='Enter a unique preset name.';title.focus();return}
+     const preset=p||{id:'preset-'+crypto.randomUUID(),players:[],teams:[],cat:'all',secs:15};
+     Object.assign(preset,{name:n,theme:theme.value,palette:inputs.map(i=>i.value)});
+     if(!p)(S.statsPresets??=[]).push(preset);
+     chooseCompetition(preset.id);render();if(isLive())broadcast()
+   };
+   box.querySelector('form')?.remove();box.append(form);title.focus()
+ }
+ function teamCreator(tools){
+   const add=button('+ Add team',()=>{
+     const form=mk('form','gset'),input=mk('input'),ok=mk('button','go','Save team');
+     input.required=true;input.maxLength=60;input.placeholder='Team name';input.setAttribute('aria-label','Team name');
+     ok.type='submit';form.append(input,ok,button('Cancel',()=>{form.remove();add.disabled=false}));
+     form.onsubmit=e=>{
+       e.preventDefault();const n=input.value.trim();
+       if(!n||teamKey(n)===teamKey(unassigned)||teamList().some(t=>teamKey(t.team)===teamKey(n))){note('Choose a unique team name.');return}
+       current().teams.push(n);expanded.add(n);query=filterTeam='';save();render()
+     };
+     add.disabled=true;tools.after(form);input.focus()
+   });
+   tools.append(add)
+ }
+
+ const competitions=()=>[{id:pcsId,name:'PCS Euros S4'},{id:emfId,name:'EMF Futsal'},...presets()];
+ const emfSheets=[
+ [
+  "Atlântico",
+  [
+   "rodrigovk7",
+   "darthkhron",
+   "SUBSCRIBE_GUYS",
+   "r4ckzera",
+   "GabrielBr13SR",
+   "k1xek",
+   "Calafiori",
+   "SGabrielzz"
+  ]
+ ],
+ [
+  "Campo Mourão",
+  [
+   "PrivadaAtomica",
+   "Guibessa2017",
+   "Elizzin02",
+   "d7zzws",
+   "SrAminado",
+   "rysschii",
+   "mihoohi",
+   "GutoBR300",
+   "luiz232717",
+   "kinhoxz",
+   "Tylerr3des",
+   "heitorforge2"
+  ]
+ ],
+ [
+  "Carlos Barbosa",
+  [
+   "Imitoma",
+   "NOWAYTHROUGHHHHHHHHH",
+   "maaignan",
+   "CleitonJr045",
+   "spvvrkle",
+   "keanuphobllcc",
+   "yukkichrist",
+   "davig1234568",
+   "Cronaoul"
+  ]
+ ],
+ [
+  "Cascavel",
+  [
+   "zaqive",
+   "enzillas",
+   "17alf",
+   "butcheryl",
+   "gtpeque",
+   "SK4DIOGO",
+   "v_zij",
+   "tabaaao",
+   "defleectr",
+   "ElSeefyin"
+  ]
+ ],
+ [
+  "Corinthians",
+  [
+   "chroll5nn",
+   "zgrezz",
+   "lop5nn",
+   "ttuxrv",
+   "veeznoo",
+   "jucobala17",
+   "beastdelrey"
+  ]
+ ],
+ [
+  "Jaraguá",
+  [
+   "pitbullmal",
+   "dalestee",
+   "Scehneider",
+   "leafarr",
+   "guto85",
+   "NYC_OG"
+  ]
+ ],
+ [
+  "Joinville",
+  [
+   "wintertiger11",
+   "FaduBETAS",
+   "alturas",
+   "Gelli_loud",
+   "irineudosparanaue",
+   "leov7y"
+  ]
+ ],
+ [
+  "Magnus",
+  [
+   "Alexguilherme1617",
+   "zLonxvoo123456",
+   "matsugekii",
+   "echoesofamemory",
+   "natanbonitao4",
+   "guiemi204",
+   "TutucaTokenRoads"
+  ]
+ ],
+ [
+  "Marreco",
+  [
+   "NICK_CUORE",
+   "victorzyE",
+   "gustozss7",
+   "sla7nzz",
+   "rprathanos",
+   "Gutinho_fc"
+  ]
+ ],
+ [
+  "Minas",
+  [
+   "Kidzynzz",
+   "clansbinho",
+   "bornfromsilence",
+   "mathhmosquito",
+   "ryannmosquito"
+  ]
+ ],
+ [
+  "Pato",
+  [
+   "smokeijanelao",
+   "b3rnymorgan",
+   "sseizenn",
+   "johanwzk"
+  ]
+ ],
+ [
+  "Praia Clube",
+  [
+   "lockzed",
+   "FilipiFiuzaa",
+   "foykkis",
+   "Amorlin",
+   "10artt"
+  ]
+ ],
+ [
+  "Santo André",
+  []
+ ],
+ [
+  "São José",
+  []
+ ],
+ [
+  "Tubarão",
+  [
+   "luccstekzer",
+   "multamveggeto",
+   "Crepaooo",
+   "gatinho_c88",
+   "Risoole",
+   "stakneres"
+  ]
+ ],
+ [
+  "Umuarama",
+  [
+   "nero1_56",
+   "PBGamer1231",
+   "Mateus_Games208",
+   "hailthefounder",
+   "Haukwz",
+   "MIGUEL_PRO10NERD",
+   "Info_brsalt",
+   "joaogmm"
+  ]
+ ]
+];
+ function seedEMF(s){
+   if(s.emfSheetsVersion)return;
+   const existing=new Set(s.players.map(p=>p.who.trim().toLowerCase()));
+   for(const [team,names] of emfSheets)for(const who of names){
+     if(existing.has(who.toLowerCase()))continue;
+     s.players.push({who,team});
+   }
+   s.emfSheetsVersion=1;
+ }
+ const emfTeams=()=>S.groups?.find(g=>g.league==='EMF'&&g.format==='table');
+ const selected=()=>custom()?custom().id:S.statsCompetition===emfId||S.groups?.some(g=>g.id===S.statsCompetition&&g.league==='EMF')?emfId:pcsId;
+ const current=()=>custom()?custom():selected()===pcsId?S.stats:S.statsByCompetition?.[emfId];
+ const teamKey=s=>Teams.fold(s.trim());
+ function teamList(comp=selected(),data=current()){
+   const list=comp===pcsId?squads.map(([team,flag])=>({team,flag})):[];
+   const include=(team,flag,img)=>{
+     team=team?.trim();
+     if(!team||team===unassigned||list.some(t=>t.team===team))return;
+     list.push({team,flag,img})
+   };
+   if(presets().includes(data)){for(const team of data.teams)include(team)}else if(comp!==pcsId){
+     const stage=emfTeams();
+     if(stage)for(const g of stage.G.slice(0,stage.n))for(const t of g.T.slice(0,stage.m))include(t.n,t.flag,t.img);
+     for(const [team] of emfSheets)include(team);
+   }
+   for(const p of data.players)include(p.team);
+   return list
+ }
+ function chooseCompetition(id){
+   clearTimeout(onAirTimer);clearTimeout(edits);portraits?.disconnect();
+   jobs.clear();problems.clear();expanded.clear();fields.clear();filterTeam=query='';
+   S.statsCompetition=id;
+   ensureStats(id);save()
+ }
+ function ensureStats(id){
+   if(id===pcsId){
+     S.stats??={players:[],cat:'all',secs:15};
+     seedSquads(S.stats);
+     S.stats.theme='pcseuro';
+   }else if(id===emfId){
+     const data=S.statsByCompetition??={};
+     const emf=data[emfId]??=data[emfTeams()?.id]||{players:[],cat:'all',secs:15};
+     seedEMF(emf);emf.name='EMF Futsal';emf.theme='original';
+   }
+   return id===pcsId?S.stats:id===emfId?S.statsByCompetition[emfId]:presets().find(p=>p.id===id)
+ }
+ function competitionBar(){
+   const bar=mk('div','gset'),label=mk('label',null,'Stats competition'),picker=mk('select');
+   label.htmlFor=picker.id='stat-competition';
+   for(const c of competitions())picker.append(new Option(c.name,c.id));
+   picker.value=selected();
+   picker.onchange=()=>{chooseCompetition(picker.value);render()};
+   const box=mk('div');picker.style.width='min(100%,370px)';
+   bar.append(label,picker,button('+ New preset',()=>presetEditor(box),'go'));
+   if(custom())bar.append(button('Edit preset',()=>presetEditor(box,custom())));
+   box.append(bar);return box
+ }
+
  const unassigned='Other players';
  const teamOf=p=>p.team||unassigned;
  function seedSquads(s){
@@ -70,7 +366,7 @@ window.StatsTab=(()=>{
        {id:'empty-'+i,n:'',pos:i+1};
    });
  }
- const current=()=>S.stats;
+ 
  function view(){
    const s=current(),all=s.cat==='all';
    const g=(all?overview:[s.cat]).map(k=>{
@@ -80,11 +376,11 @@ window.StatsTab=(()=>{
      });
      return {n:k,label:labels[k],rows};
    });
-   return {stat:s.cat,title:all?'PLAYER STATS':labels[s.cat].toUpperCase(),...GroupTab.picOf(s.theme),g};
+   return {stat:s.cat,title:all?'PLAYER STATS':labels[s.cat].toUpperCase(),...statsLook(s),g};
  }
  const button=(label,click,cls)=>{const b=mk('button',cls,label);b.type='button';b.onclick=click;return b};
  const root=()=>$('#stats'),note=t=>{const n=$('#stat-note');if(n)n.textContent=t};
- const liveKey=()=> 'stats:'+current().cat;
+ const liveKey=()=> 'stats:'+selected()+':'+current().cat;
  const isLive=()=>window.gLive===liveKey();
  let paints=0,edits,onAirTimer;
  const fields=new Map(),jobs=new Map(),problems=new Map();
@@ -240,9 +536,9 @@ window.StatsTab=(()=>{
  }
  function teamControls(){
    const bar=mk('div','stat-filter'),teams=mk('select'),search=mk('input');
-   teams.id='stat-team';teams.setAttribute('aria-label','Filter by national team');
+   teams.id='stat-team';teams.setAttribute('aria-label','Filter by team');
    teams.append(new Option('All teams',''));
-   for(const {team} of teamList)teams.append(new Option(team,team));
+   for(const {team} of teamList())teams.append(new Option(team,team));
    teams.append(new Option(unassigned,unassigned));teams.value=filterTeam;
    search.id='stat-search';search.type='search';search.placeholder='Find a player or team';
    search.setAttribute('aria-label',search.placeholder);search.value=query;
@@ -260,7 +556,7 @@ window.StatsTab=(()=>{
      }
    },{root:grid,rootMargin:'80px'});
    fields.clear();body.replaceChildren();
-   for(const {team,flag} of [...teamList,{team:unassigned}]){
+   for(const {team,flag,img:crest} of [...teamList(),{team:unassigned}]){
      if(filterTeam&&filterTeam!==team)continue;
      const list=s.players.filter(p=>teamOf(p)===team);
      const matchTeam=key(team).includes(term);
@@ -274,7 +570,7 @@ window.StatsTab=(()=>{
        renderTeams();
      },'stat-country');
      toggle.setAttribute('aria-expanded',open);
-     if(flag){const img=new Image();img.src=Groups.flagUrl(flag);img.alt='';toggle.append(img)}
+     if(flag||crest){const img=new Image();img.src=flag?Groups.flagUrl(flag):crest;img.alt='';toggle.append(img)}
      const count=visible.length===list.length?list.length+(list.length===1?' player':' players'):visible.length+' / '+list.length;
      toggle.append(mk('strong',null,team),mk('span',null,count));
      const plus=button('+',()=>addPlayer(team),'stat-team-add');
@@ -284,7 +580,7 @@ window.StatsTab=(()=>{
        const row=playerRow(p);row.player=p;section.append(row);portraits.observe(row);
      }
    }
-   if(!body.children.length)body.append(mk('p',null,'No matching players or teams.'));
+   if(!body.children.length)body.append(mk('p',null,'No matching teams or players. Add a team or clear the filter.'));
    grid.scrollTop=scroll;refresh();
  }
  function addPlayer(team=filterTeam||unassigned){
@@ -299,11 +595,13 @@ window.StatsTab=(()=>{
    for(const a of roster()){
      const who=a.user||a.who;if(seen.has(key(who)))continue;
      const lineTeam=S.home.players.includes(a)||S.home.subs.includes(a)?S.home:S.away;
-     const team=teamList.find(t=>key(t.team)===key(lineTeam.name||''))?.team||'';
+     const team=teamList().find(t=>teamKey(t.team)===teamKey(lineTeam.name||''))?.team||(custom()?lineTeam.name?.trim():'');
+     if(custom()&&team&&!custom().teams.includes(team))custom().teams.push(team);
+     if(!team)continue;
      seen.add(key(who));const p={who,team};s.players.push(p);lookup(p);n++;
    }
    s.players=s.players.filter(p=>name(p.who)||Object.keys(p).some(k=>labels[k]&&p[k]));
-   render();changed();note(n?'Added '+n+' players. Existing totals kept.':'No new players in the line-ups.');
+   filterTeam=query='';render();changed();note(n?'Added '+n+' players. Existing totals kept.':'No new players from matching teams in these line-ups.');
  }
  async function download(){
    try{
@@ -318,6 +616,27 @@ window.StatsTab=(()=>{
    if(next===s.cat)return;
    const was=isLive();s.cat=next;save();render();if(was)broadcast();
  }
+ const designKey=s=>JSON.stringify([s.theme,s.theme==='colours'?s.palette:null]);
+ function statsLook(s){
+   const a=appearance(s),design=s.statsDesigns?.[designKey(s)];
+   if(design)return {...a,own:{...a.own,...design}};
+   return a
+ }
+ async function editPicture(file){
+   const s=current(),id=designKey(s),wrap=mk('div');wrap.id='stat-art';
+   if($('#stat-art'))return;
+   const host=root(),children=[...host.children];
+   host.append(wrap);
+   const finish=design=>{
+     wrap.remove();children.forEach(child=>child.style.display='');
+     if(design){(s.statsDesigns??={})[id]=design;save();if(s===current()){render();if(isLive())broadcast()}}
+   };
+   try{
+     await Art.editStats(view(),finish,file);
+     if(wrap.isConnected){children.forEach(child=>child.style.display='none');window.scrollTo(0,0)}
+   }catch{finish();note('Could not open the stats picture. Check that the image is available.')}
+ }
+
  function preview(c,all){
    const stage=mk('div','stat-stage'),layer=mk('div','stat-motion');layer.setAttribute('aria-hidden','true');stage.append(c,layer);
    (all?overview:['all']).forEach((k,i)=>{
@@ -336,18 +655,15 @@ window.StatsTab=(()=>{
    c.width=1920;c.height=1080;c.id='stat-preview';c.setAttribute('role','img');
    const actions=mk('div','gs2'),live=button('',()=>broadcast(false,isLive()),'go'),png=button('Save picture',download);
    live.id='stat-live';png.id='stat-png';actions.append(live,png);
-   const theme=mk('select'),secs=mk('input');
-   for(const [id,label] of [['banner','Match current banner'],...Art.groupPics().reverse(),...Art.themes()])theme.append(new Option(label,id));
-   theme.value=s.theme;
-   if(!theme.value)theme.value=s.theme='banner';
-   theme.onchange=()=>{s.theme=theme.value;changed()};
+   const secs=mk('input');
    secs.type='number';secs.min=5;secs.max=280;secs.value=s.secs;
    secs.onchange=()=>{secs.value=s.secs=Math.max(5,Math.min(280,Math.round(+secs.value)||15));save()};
    const settings=mk('div','stat-settings');
-   for(const [label,input] of [['Look',theme],['Seconds on stream',secs]]){
+   for(const [label,input] of [['Seconds on stream',secs]]){
      const l=mk('label',null,label);l.append(input);settings.append(l);
    }
    const all=s.cat==='all';
+   actions.append(button('Add logo',()=>Art.addStatsLogo(f=>editPicture(f))),button('Edit',()=>editPicture()));
    settings.append(actions);left.append(preview(c,all),settings);
    function tabs(items){
      const bar=mk('div','gv');
@@ -361,6 +677,7 @@ window.StatsTab=(()=>{
    right.append(mk('p',null,all?'Click a table to zoom in. Cards are ranked by total.':'Click the table to return to all six categories.'));
    const tools=mk('div','stat-tools'),n=mk('span');n.id='stat-n';
    tools.append(n,button('Add line-ups',importTeams),button('+ Add player',()=>addPlayer(),'go'));
+   if(custom())teamCreator(tools);
    const grid=mk('div','stat-grid'+(all?' stat-all':s.cat==='total'?' stat-total':'')),head=mk('div','stat-row stat-head'),body=mk('div');
    body.id='stat-players';
    const short={yellow:'Yellow',red:'Red',total:'Total'};
@@ -368,20 +685,72 @@ window.StatsTab=(()=>{
    for(const label of ['','Username',...columns(s.cat).map(k=>all||s.cat==='total'?short[k]||labels[k]:labels[k]),''])head.append(mk('span',null,label));
    const noteBox=mk('p');noteBox.id='stat-note';noteBox.setAttribute('role','status');
    grid.append(head,body);
-   right.append(tools,teamControls(),grid,mk('p',null,'Teams filter the editor only. The top 5 cover all squads. Ties share rank, with earlier entries shown first.'),
+   right.append(tools,teamControls(),grid,mk('p',null,'The top 5 cover this competition only. Add line-ups imports players from matching teams.'),
      mk('p',null,'Totals are saved across matches. Click a portrait to refresh it.'),noteBox);
-   layout.append(left,right);root().replaceChildren(layout);
+   layout.append(left,right);root().replaceChildren(competitionBar(),layout);
    loadLeaders();renderTeams();paint();
  }
  function open(){
+   if($('#stat-art')&&Art.current()?.k==='stats')return;
+   if($('#stat-art')){if(Art.resumeStats)Art.resumeStats();return}
    if(!s0){root().textContent='Waiting for the match to load…';return}
-   const group=S.groups?.find(g=>g.id===S.gsel)||S.groups?.[0];
-   S.stats??={players:[],cat:'all',theme:group?.theme||'pcseuro',secs:15};
-   if(!isLive())S.stats.cat='all';
-   if(seedSquads(S.stats))save();
+   chooseCompetition(selected());
+   if(!isLive())current().cat='all';
    render();
  }
  setInterval(()=>{if(current()&&!root().hidden)liveButton()},500);
- return {open,rank,leaders,view,seedSquads};
+ // Only new Match entries carry a reversible Stats change.
+ const matchFields={goal:'goals',assist:'assists',clean:'clean',star:'motm',mention:'mentions',yellow:'yellow',red:'red'};
+ function matchSelector(){
+   const q=$('#matchStats');if(!q)return;
+   const all=competitions();
+   if(!S.matchLeague&&s0){
+     S.matchLeague=S.log?.slice().reverse().find(l=>l.statChange)?.statChange.preset||selected();
+     save()
+   }
+   const league=all.find(c=>c.id===S.matchLeague);
+   q.replaceChildren(...all.map(c=>new Option(c.name,c.id)));
+   if(!league)q.prepend(new Option('Choose a league',''));
+   q.value=league?.id||'';
+   $('#matchLeagueNote').textContent=league?'New events update '+league.name+'. Existing events keep their original league.':'Choose a Stats preset before logging player events.';
+   q.onchange=()=>{
+     if(!q.value)return;
+     S.matchLeague=q.value;chooseCompetition(q.value);match()
+   };
+ }
+ function logStat(entry,player){
+   const field=matchFields[entry.type];
+   if(!field||!player)return;
+   const who=name(player.user||player.who||player.name||'');if(!who)return;
+   const preset=S.matchLeague||selected(),s=ensureStats(preset),id=key(who);
+   if(!s)return;
+   let p=s.players.find(t=>key(t.who)===id);
+   if(!p){
+     const team=S[entry.team].name||'';
+     p={who,team:teamList(preset,s).find(t=>teamKey(t.team)===teamKey(team))?.team||team,img:player.img||''};
+     s.players.push(p)
+   }
+   if(value(p,field)>=99999)return;
+   p[field]=value(p,field)+1;
+   p.statRef??=crypto.randomUUID();
+   entry.statChange={preset,ref:p.statRef,field};
+ }
+ function statInfo(entry){
+   const c=entry?.statChange;if(!c)return null;
+   const s=c.preset===pcsId?S.stats:c.preset===emfId?S.statsByCompetition?.[emfId]:presets().find(a=>a.id===c.preset);
+   const p=s?.players.find(t=>t.statRef===c.ref);
+   const preset=competitions().find(a=>a.id===c.preset)?.name||'Saved preset';
+   const label=p?preset+' · '+labels[c.field]+' '+value(p,c.field)+' → '+Math.max(0,value(p,c.field)-1):preset+' · Player unavailable';
+   return {p,c,label}
+ }
+ function undoStat(entry){
+   const info=statInfo(entry);if(!info)return false;
+   const {p,c}=info,subtract=p&&value(p,c.field)>0;
+   if(subtract)p[c.field]=value(p,c.field)-1;
+   if(subtract&&c.preset===selected()&&isLive())broadcast(true);
+   return !!subtract
+ }
+
+ return {open,rank,leaders,view,seedSquads,matchSelector,logStat,statInfo,undoStat};
 })();
 

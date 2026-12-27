@@ -94,19 +94,29 @@ end
 
 -- the banner along the bottom: off while line-ups or a score, half-time or full-time card are up, and whenever it is switched off on the website
 local BANNER, banner_now, score_card, long_exit = "Banner", nil, false, false
+local lead_ms, pending = 1000, nil
+local function presenting() return showing == "lineup" or showing == "intro" or showing == "pregame" end
 local function banner(start)
   -- Match announcements clear the banner but leave the small score visible.
-  local blocked = showing == "event" or showing == "closing" or ((showing == "lineup" or showing == "intro") and ticks >= 3)
+  local blocked = showing == "event" or showing == "closing" or presenting()
   local on = get_note("cz_banner") ~= "off" and not blocked
   if on == banner_now and not start then return end
-  if start or banner_now ~= nil then banner_now = on set_layer(BANNER, on) end
+  if start or banner_now ~= nil then
+    if not on then
+      pcall(item_do, BANNER, function(i)
+        obs.obs_sceneitem_set_transition_duration(i, false, presenting() and 900 or 300)
+      end)
+    end
+    banner_now = on
+    set_layer(BANNER, on)
+  end
 end
 
 -- the small scoreboard in the corner: its own layer, under the replay and the line-ups. It is made the first time it is switched on
 local BOARD, covered = "Scoreboard", false
 local function cover()
-  local now = ((showing == "lineup" or showing == "intro") and ticks >= 3) or (showing == "event" and score_card) or false
-  if now ~= covered then covered = now tell("czcover", now and '{"on":true}' or '{"on":false}', BOARD) end
+  local now = presenting() or (showing == "closing" and covered) or (showing == "event" and score_card) or false
+  if now ~= covered then covered = now tell("czcover", now and (presenting() and '{"on":true,"fade":900}' or '{"on":true}') or '{"on":false}', BOARD) end
 end
 
 local function board_layer()
@@ -152,10 +162,25 @@ local function banner_fade()
   end)
 end
 
+-- Start the presentation clock only after the existing graphics have faded.
+local function queue_presentation(event, payload)
+  banner()
+  cover()
+  pending = { event = event, payload = payload, due = obs.os_gettime_ns() + lead_ms * 1000000 }
+end
+local function start_pending()
+  if pending and obs.os_gettime_ns() >= pending.due then
+    local shot = pending
+    pending = nil
+    if presenting() then tell(shot.event, shot.payload) end
+  end
+end
+
 local function hide()
   if showing == nil or showing == "closing" then return end
   log(showing == "lineup" and "Line-ups off" or "Graphic off")
   -- let the page fade to nothing first, so no old picture is left behind
+  pending = nil
   tell("czhide")
   showing, ticks, total_ticks = "closing", 0, long_exit and 7 or 2 -- the group tables have their own way out
 end
@@ -164,7 +189,7 @@ local function put_on(kind, secs)
   total_ticks = math.ceil(math.min(secs, 300) * 1000 / TICK)
   if not set_layer(LINEUP, true) then return "The Lineups source is missing from the scene called Scene." end
   showing, ticks, long_exit = kind, 0, false
-  note("cz_busy", kind == "intro" and "lineup" or kind)
+  note("cz_busy", (kind == "intro" or kind == "pregame") and "lineup" or kind)
 end
 
 -- returns nil when shown, or the reason it can't be
@@ -175,7 +200,7 @@ local function show()
   if secs == nil or secs <= 0 then return "Add some players first." end
   local why = put_on("lineup", secs)
   if why then return why end
-  tell("czshow")
+  queue_presentation("czshow")
   log("Line-ups on")
 end
 
@@ -184,7 +209,7 @@ local function on_hotkey(pressed)
   local now = obs.os_gettime_ns() / 1000000
   if now - last_press < 500 then return end
   last_press = now
-  if showing == "lineup" or showing == "intro" or showing == "event" then hide() return end
+  if presenting() or showing == "event" then hide() return end
   local why = show()
   if why then log(why) end
 end
@@ -646,7 +671,7 @@ local function reply(code, kind, body)
 end
 local function send_json(s) return reply(200, "json", s) end
 
-local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
+local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/kit-data1.js"] = true, ["/kit-data2.js"] = true, ["/kit-data3.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
   ["/match/data.js"] = true, ["/sw.js"] = true, ["/icon-192.png"] = true, ["/icon-512.png"] = true, ["/icon-mask.png"] = true }
 
 local function file(path)
@@ -698,6 +723,44 @@ local function handle(method, path, query, head, body)
     local ok = write(MATCH .. "match.json", state) and write(MATCH .. "data.js", "window.MATCH_SECS=" .. secs .. ";window.MATCH=" .. show_data .. ";\n")
     tell("czdata") -- the page gets the new line-ups ready in advance
     return ok and send_json("{}") or reply(500, "json", "{}")
+elseif path == "/pregame" or path == "/pregame-off" then
+    local why
+    if path == "/pregame-off" then
+      if showing == "pregame" then hide() end
+    elseif layer_on(REPLAY) then why = "A replay is on screen right now."
+    elseif showing and showing ~= "pregame" then why = "Take the current graphic off first."
+    else
+      local data = #body <= 4096 and obs.obs_data_create_from_json(body)
+      if not data then return reply(400, "json", "{}") end
+      obs.obs_data_release(data)
+      if showing == "pregame" then
+        if pending then pending.payload = body else tell("czpregame", body) end
+      else
+        why = put_on("pregame", 1)
+        if not why then queue_presentation("czpregame", body) end
+      end
+    end
+    return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
+  elseif showing == "pregame" and (path == "/show" or path == "/intro" or path == "/event" or path == "/replay") then
+    return send_json('{"on":"pregame","why":"Take pre-game off first."}')
+  elseif path == "/crew" then
+    -- A solo presentation never replaces the full lineup snapshot.
+    local why = nil
+    if layer_on(REPLAY) then why = "A replay is on screen right now."
+    elseif showing ~= nil then why = "Take the current graphic off first."
+    else
+      local duration, payload = body:match("^([%d%.]+)\n(.*)$")
+      local secs = tonumber(duration)
+      local data = secs and secs >= 3 and secs <= 300 and obs.obs_data_create_from_json(payload)
+      if not data then return reply(400, "json", "{}") end
+      local key = obs.obs_data_get_string(data, "key")
+      obs.obs_data_release(data)
+      if key ~= "media" and key ~= "refs" then return reply(400, "json", "{}") end
+      why = put_on("lineup", secs)
+      if not why then queue_presentation("czcrew", payload) end
+    end
+    return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
+
   elseif path == "/intro" or path == "/intro-off" then
     -- A separate snapshot keeps the regular line-up settings and duration intact.
     local why = nil
@@ -708,11 +771,26 @@ local function handle(method, path, query, head, body)
     elseif showing ~= "intro" then
       local duration, payload = body:match("^([%d%.]+)\n(.*)$")
       local secs = tonumber(duration)
-      local data = secs and secs >= 6 and secs <= 37 and obs.obs_data_create_from_json(payload)
+      local data = secs and secs >= 2.5 and secs <= 37 and obs.obs_data_create_from_json(payload)
       if not data then return reply(400, "json", "{}") end
       obs.obs_data_release(data)
       why = put_on("intro", secs)
-      if not why then tell("czintro", payload) end
+      if not why then queue_presentation("czintro", payload) end
+    end
+    return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
+  elseif path == "/crew" then -- the referees or the media on their own, like a short line-up
+    local why = nil
+    if layer_on(REPLAY) then why = "A replay is on screen right now."
+    elseif showing == "intro" then why = "Stop the intro first."
+    elseif showing ~= nil and showing ~= "closing" then why = "Take the current graphic off first."
+    else
+      local duration, payload = body:match("^([%d%.]+)\n(.*)$")
+      local secs = tonumber(duration)
+      local data = secs and secs >= 1 and secs <= 180 and obs.obs_data_create_from_json(payload)
+      if not data then return reply(400, "json", "{}") end
+      obs.obs_data_release(data)
+      why = put_on("lineup", secs)
+      if not why then tell("czcrew", payload) end
     end
     return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
   elseif showing == "intro" and (path == "/show" or path == "/event") then
@@ -883,6 +961,7 @@ local function client_step(c)
 end
 
 local function serve()
+  start_pending()
   if listener == nil then return end
   for _, l in pairs({ listener, listener6 }) do
     while #clients < 64 do
@@ -1057,7 +1136,7 @@ local function poll()
   poll_job()
   if banner_now ~= nil then banner() end
   cover()
-  if showing then
+  if showing and showing ~= "pregame" and not pending then
     ticks = ticks + 1
     if ticks >= total_ticks then
       if showing == "closing" then
@@ -1077,11 +1156,53 @@ local function refresh(src)
   obs.obs_properties_destroy(props)
 end
 
+-- a game window bigger or smaller than the stream (a 1440p monitor, say) is fitted to it, unless it was moved or resized by hand
+local function fit_game()
+  local main = obs.obs_get_source_by_name(MAIN_SCENE)
+  if main == nil then return end
+  local item = obs.obs_scene_find_source(obs.obs_scene_from_source(main), "ROBLOX")
+  if item ~= nil and obs.obs_sceneitem_get_bounds_type(item) == obs.OBS_BOUNDS_NONE then
+    local pos, sc = obs.vec2(), obs.vec2()
+    obs.obs_sceneitem_get_pos(item, pos)
+    obs.obs_sceneitem_get_scale(item, sc)
+    if pos.x == 0 and pos.y == 0 and sc.x == 1 and sc.y == 1 then
+      local ovi = obs.obs_video_info()
+      obs.obs_get_video_info(ovi)
+      local b = obs.vec2()
+      b.x, b.y = ovi.base_width, ovi.base_height
+      obs.obs_sceneitem_set_bounds_type(item, obs.OBS_BOUNDS_SCALE_INNER)
+      obs.obs_sceneitem_set_bounds_alignment(item, 0)
+      obs.obs_sceneitem_set_bounds(item, b)
+      log("The game picture now fits the stream, whatever size the monitor is")
+    end
+  end
+  obs.obs_source_release(main)
+end
+
+-- Compress only the standard banner transform, once. Keep the lower edge fixed.
+local function shorten_banner()
+  item_do(BANNER, function(i)
+    if obs.obs_sceneitem_get_alignment(i) ~= 5 or obs.obs_sceneitem_get_bounds_type(i) ~= 0 then return end
+    local scale, pos = obs.vec2(), obs.vec2()
+    obs.obs_sceneitem_get_scale(i, scale)
+    if scale.x <= 0 or math.abs(scale.y - scale.x) > 0.0001 then return end
+    obs.obs_sceneitem_get_pos(i, pos)
+    local height = obs.obs_source_get_height(obs.obs_sceneitem_get_source(i))
+    if height == 0 then height = 220 end
+    pos.y = pos.y + height * scale.y * 0.1
+    scale.y = scale.y * 0.9
+    obs.obs_sceneitem_set_scale(i, scale)
+    obs.obs_sceneitem_set_pos(i, pos)
+  end)
+end
+
 local function autostart()
   obs.remove_current_callback()
+  if not pcall(fit_game) then log("Couldn't fit the game picture") end
   set_layer(LINEUP, false)
   note("cz_busy", "")
   note("cz_replay", "")
+  if not pcall(shorten_banner) then log("Could not adjust banner height") end
   if not pcall(banner_fade) then log("The banner will switch without a fade") end
   banner(true)
   -- keep the page loaded in the background so it can start instantly

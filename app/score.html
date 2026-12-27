@@ -63,7 +63,14 @@ function cards(row,count,move){
 function name(e,t){const s=e.firstElementChild;s.textContent=t;s.style.transform='';const w=s.offsetWidth;s.style.transform=w>214?`scale(${214/w})`:''}
 // opens from the logo outwards, and closes back into it
 const P={hr:['inset(100% 0 0 0)',580,410],ar:['inset(100% 0 0 0)',620,410],l:['inset(0 0 100% 0)',0,380],c:['inset(0 100% 0 0)',140,520],n:['inset(0 100% 0 0)',260,760],x:['inset(0 0 100% 0)',620,320]};
-function turn(on){if(on==up)return;up=on;const g=++gen,a=[];b.style.visibility='visible';
+let coverFade;
+function turn(on,fade=0){if(on==up)return;up=on;const g=++gen,a=[];b.style.visibility='visible';
+ coverFade?.cancel();
+ if(!on&&fade){
+  coverFade=b.animate([{opacity:1},{opacity:0}],{duration:fade,easing:'ease-in-out',fill:'forwards'});
+  coverFade.onfinish=()=>{if(g===gen)b.style.visibility='hidden'};
+  return
+ }
  for(const k in P){const[c,d,t]=P[k],e=$(k);if(k=='x'&&!D.extra)continue;e.getAnimations().forEach(q=>q.cancel());a.push(e.animate(on?[{clipPath:c},{clipPath:'inset(0 0 0 0)'}]:[{clipPath:'inset(0 0 0 0)'},{clipPath:c}],{duration:on?t:t*.55,delay:on?d:(620-d)*.35,easing:on?OUT:IN,fill:'both'}).finished)}
  if(!on)Promise.all(a).then(()=>{if(g==gen)b.style.visibility='hidden'}).catch(()=>{})}
 async function set(d){const first=!D,q=D;D=d;
@@ -75,7 +82,7 @@ async function set(d){const first=!D,q=D;D=d;
  const x=$('x');x.style.background=d.sbg;x.style.color=d.sink;if((d.extra||0)!=xtra){const was=xtra;xtra=d.extra||0;if(xtra)x.textContent='+'+xtra;x.getAnimations().forEach(a=>a.cancel());x.style.visibility=xtra?'inherit':'hidden';if(up&&xtra&&!was)x.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:320,easing:OUT})}
  last='';tick();turn(!!d.on&&!covered&&!old(d.ck))}
 const see=()=>D&&turn(!!D.on&&!covered&&!old(D.ck));
-addEventListener('czscore',e=>set(e.detail));addEventListener('czcover',e=>{covered=!!e.detail.on;see()});
+addEventListener('czscore',e=>set(e.detail));addEventListener('czcover',e=>{covered=!!e.detail.on;if(covered&&e.detail.fade)turn(false,e.detail.fade);else see()});
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.cz)set(e.data.cz)}); // the small preview on the website
 setInterval(()=>{if(D?.ck.run)tick()},33);if(window.SCORE&&!location.hash)set(window.SCORE);
 </script></body></html>

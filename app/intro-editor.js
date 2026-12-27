@@ -36,7 +36,7 @@ window.IntroEditor=(()=>{
     sample:['Preview only','Apenas prévia','Solo vista previa']
   };
   let root,d,step=0,token=0,playing=false,selected='',uploading=false,active=false,frame=0;
-  const q=id=>root.querySelector('#mi-'+id),tr=key=>copy[key][['en','pt','es'].indexOf(d.language)];
+  const q=id=>document.getElementById('mi-'+id),tr=key=>copy[key][0];
   const presets=()=>S.introPresets;
   const val=(n,def,min,max)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):def;
   function normal(raw){
@@ -54,7 +54,7 @@ window.IntroEditor=(()=>{
     return {...a,look,defaultLogo:key==='pcseuro'?'banners/pcs-badge.png':Art.logo(key)||''};
   }
   const teamData=k=>({name:S[k].name,short:short(S[k])||fx.term(d.language,k).slice(0,3).toUpperCase(),color:S[k].color,badge:S[k].badge});
-  function model(){return {intro:data(),home:teamData('home'),away:teamData('away'),title:S.title,venue:S.venue}}
+  function model(){return {intro:data(),lineArt:S.lineArt,home:teamData('home'),away:teamData('away'),title:S.title,venue:S.venue}}
   const label=(id,key)=>'<label for="mi-'+id+'" data-i="'+key+'"></label>';
   const field=(id,key,html)=>'<div>'+label(id,key)+html+'</div>';
   const input=(id,key,limit,ph='')=>field(id,key,'<input id="mi-'+id+'" maxlength="'+limit+'" autocomplete="off" '+(ph?'data-ph="'+ph+'"':'')+'>');
@@ -67,9 +67,10 @@ window.IntroEditor=(()=>{
     root.innerHTML='<div class="mi-top"><strong data-i="intro"></strong><label class="chk"><input id="mi-enabled" type="checkbox"><span data-i="enable"></span></label>'+
       '<span id="mi-summary"></span>'+button('only','only','go')+button('expand','edit')+'</div>'+
       '<div id="mi-body" hidden><div class="mi-editgrid"><div class="mi-controls">'+
-      '<div class="mi-grid">'+select('language','lang')+select('theme','theme')+input('tournament','title',60,'placeholder')+input('round','round',40,'eg')+'</div>'+
+      '<div class="mi-grid">'+select('theme','theme')+input('tournament','title',60,'placeholder')+input('round','round',40,'eg')+'</div>'+
       '<div class="mi-grid place">'+input('stadium','stadium',70,'usevenue')+input('city','city',36)+input('country','country',36)+'</div>'+
       '<div class="mi-grid climate">'+select('when','time')+select('sky','conditions')+field('temp','temp','<input id="mi-temp" type="number" min="-99" max="99" step="0.1">')+'</div>'+
+      '<div class="mi-seconds"><span>Show on stream</span>'+fx.cards.map(([key,,title])=>'<label class="chk"><input type="checkbox" style="width:22px" id="mi-'+key+'">'+title+'</label>').join('')+'</div>'+
       '<div class="mi-seconds"><span data-i="duration"></span>'+[['teamSec','teams'],['venueSec','venue'],['weatherSec','weather']].map(([id,k])=>field(id,k,'<input id="mi-'+id+'" type="number" min="2" max="12" step="1">')).join('')+'</div>'+
       '<div class="mi-imports">'+upload('background','backdrop')+upload('logo','logo')+'<small data-i="images"></small></div></div>'+
       '<div class="mi-monitor"><div class="mi-monitorbar"><div class="seg">'+['teams','venue','weather'].map((k,i)=>button('step'+i,k)).join('')+'</div>'+button('play','play','go')+'</div>'+
@@ -90,15 +91,20 @@ window.IntroEditor=(()=>{
     const b=q('only'),on=state==='intro';
     b.setAttribute('aria-pressed',on);
     b.textContent=tr(on?'takeOff':'only');
-    b.disabled=pending||(!on&&(uploading||state==='lineup'||state==='event'));
+    b.disabled=pending||(!on&&(!fx.seconds(d)||uploading||state==='lineup'||state==='event'));
   }
   async function toggleOnly(){
     if(pending||q('only').disabled)return;
     const stop=output==='intro',m=model();
     pending=true;setOutput();busyUntil=Date.now()+6500;
     try{
-      const r=await api(stop?'/intro-off':'/intro',stop?{method:'POST'}:{
-        method:'POST',body:(fx.seconds(m.intro)+.5).toFixed(1)+'\n'+JSON.stringify(m)});
+      const duration=fx.seconds(m.intro)+.5;
+      const send=secs=>api('/intro',{method:'POST',body:secs.toFixed(1)+'\n'+JSON.stringify(m)});
+      const r=stop?await api('/intro-off',{method:'POST'}):await send(duration).catch(err=>{
+        // OBS sessions loaded before per-card switches require a six-second slot.
+        if(duration<6&&err.message==='400')return send(6);
+        throw err;
+      });
       setLive(r.on||'');
       if(r.why)say(r.why);
     }catch{say("Can't reach OBS. Is it open?")}
@@ -111,13 +117,13 @@ window.IntroEditor=(()=>{
     q('save').disabled=q('preset').disabled=uploading;
   }
   function text(){
-    root.lang=d.language;
+    root.lang='en';
     root.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));
     root.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=tr(e.dataset.ph));
     options('language',[['en','English'],['pt','Português'],['es','Español']],d.language);
     options('theme',[['auto',tr('follow')],...Art.introThemes()],d.theme);
     if(!q('theme').value)q('theme').value=d.theme='auto';
-    for(const [id,list] of [['when',fx.times],['sky',fx.skies]])options(id,list.map(v=>[v,fx.term(d.language,v)]),d[id]);
+    for(const [id,list] of [['when',fx.times],['sky',fx.skies]])options(id,list.map(v=>[v,fx.term('en',v)]),d[id]);
     for(const k of ['tournament','round','stadium','city','country','temp','teamSec','venueSec','weatherSec'])q(k).value=d[k];
     for(const k of ['background','logo']){
       const thumb=q('thumb-'+k);thumb.hidden=q('clear-'+k).hidden=!d[k];
@@ -129,9 +135,15 @@ window.IntroEditor=(()=>{
   }
   function summary(){
     q('enabled').checked=d.enabled;
+    for(const [key,sec] of fx.cards){
+      q(key).checked=d[key]!==false;
+      q(sec).disabled=!q(key).checked;
+    }
+    q('play').disabled=!fx.seconds(d);
+    setOutput();
     q('expand').textContent=tr(q('body').hidden?'edit':'collapse');
     q('expand').setAttribute('aria-expanded',!q('body').hidden);
-    q('summary').textContent=[q('theme').selectedOptions[0]?.text,d.language.toUpperCase(),fx.seconds(d)+' s'].join('   ·   ');
+    q('summary').textContent=[q('theme').selectedOptions[0]?.text,d.language.toUpperCase(),fx.seconds(d)?fx.seconds(d)+' s':'No cards selected'].join('   ·   ');
     q('box').setAttribute('aria-label',tr('moveBox'));
     q('box').hidden=playing||!rect;
     for(const key of [...coords,'resetBox'])q(key).disabled=playing;
@@ -212,13 +224,13 @@ window.IntroEditor=(()=>{
     if(w){q('surface').style.transform='scale('+w/1920+')';if(!playing)show()}
   }
   async function play(){
-    if(playing)return show(0);
+    if(playing)return show(fx.steps(d)[0]??0);
     playing=true;
     const id=++token,stop={};
     const wait=ms=>new Promise((res,rej)=>setTimeout(()=>id===token?res():rej(stop),ms));
     try{await fx.play(q('surface'),model(),wait,i=>{step=i;summary()})}
     catch(e){if(e!==stop)throw e}
-    finally{if(id===token)show(0)}
+    finally{if(id===token)show(fx.steps(d)[0]??0)}
   }
   const uid=()=>crypto.randomUUID().replace(/-/g,'').slice(0,20);
   const notice=key=>q('notice').textContent=key?tr(key):'';
@@ -237,7 +249,7 @@ window.IntroEditor=(()=>{
     const p=presets().find(x=>x.id===selected);
     if(!p){q('name').value='';refreshPresets();notice('');return}
     d=S.intro=normal({...p.settings,enabled:d.enabled});
-    q('name').value=p.name;text();show(0);save();notice('applied');
+    q('name').value=p.name;text();show(fx.steps(d)[0]??0);save();notice('applied');
   }
   function removePreset(){
     if(!selected||!confirm(tr('sure')))return;
@@ -267,12 +279,16 @@ window.IntroEditor=(()=>{
   function open(on){q('body').hidden=!on;show();if(on)resize()}
   function mount(){
     root=document.getElementById('match-intro');
-    d=S.intro=normal(S.intro);
+    d=S.intro=normal(S.intro);step=fx.steps(d)[0]??0;
     if(!Array.isArray(S.introPresets))S.introPresets=[];
     build();setupBox();active=true;text();open(d.enabled);
     q('expand').setAttribute('aria-controls','mi-body');
     q('expand').onclick=()=>open(q('body').hidden);
     q('enabled').onchange=e=>{d.enabled=e.target.checked;if(d.enabled)open(true);save()};
+    for(const [i,[key]] of fx.cards.entries())q(key).onchange=e=>{
+      d[key]=e.target.checked;
+      show(d[key]?i:fx.steps(d)[0]??0);save();
+    };
     q('play').onclick=play;
     q('only').onclick=toggleOnly;
     for(let i=0;i<3;i++)q('step'+i).onclick=()=>show(i);
@@ -303,5 +319,5 @@ window.IntroEditor=(()=>{
     document.fonts.ready.then(resize);
   }
   return {mount,data,setOutput,refresh:()=>{if(active&&!playing&&!drag&&!q('body').hidden)show()},
-    returnTo:()=>{if(active){text();resize()}},leave:()=>{if(playing)show(0)}};
+    returnTo:()=>{if(active){text();resize()}},leave:()=>{if(playing)show(fx.steps(d)[0]??0)}};
 })();
