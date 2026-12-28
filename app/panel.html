@@ -186,7 +186,7 @@ input[type=range]{padding:0;accent-color:var(--green)}
 .kopair label{justify-content:space-between;margin:4px 0;overflow-wrap:anywhere;color:white}
 .kopair input{width:68px}.kopair .winner{color:#55efb0}.kopair select{width:100%}.kopair select[hidden]{display:none}
 </style></head><body>
-<header><h1>cinzavyn Network</h1><nav aria-label="Pages"><button id="tpg" aria-pressed="false">Pre-game</button><button id="t1" aria-pressed="true">Line-ups</button><button id="t3" aria-pressed="false">Teams</button><button id="t7" aria-pressed="false">Standings</button><button id="t9" aria-pressed="false">Stats</button><button id="t2" aria-pressed="false">Match</button><button id="t4" aria-pressed="false">Banners</button><button id="t5" aria-pressed="false">Replays</button><button id="t6" aria-pressed="false">Full time board</button><button id="t8" aria-pressed="false">Scoreboards</button></nav><span id="msg" role="status"></span><button id="prev">Preview</button><button id="bon" hidden>Hide banner</button><button id="rep" aria-pressed="false">Instant replay</button><button id="live" aria-pressed="false">Show line-ups</button></header><p id="upd" hidden role="status">A new version is ready. Close OBS and open it again when you’re not live.</p>
+<header><h1>cinzavyn Network</h1><nav aria-label="Pages"><button id="tpg" aria-pressed="false">Pre-game</button><button id="t1" aria-pressed="true">Line-ups</button><button id="t3" aria-pressed="false">Teams</button><button id="t7" aria-pressed="false">Standings</button><button id="t9" aria-pressed="false">Stats</button><button id="t2" aria-pressed="false">Match</button><button id="t4" aria-pressed="false">Banners</button><button id="t5" aria-pressed="false">Replays</button><button id="t6" aria-pressed="false">Full time board</button><button id="t8" aria-pressed="false">Scoreboards</button><button id="t10" aria-pressed="false">Thumbnail</button></nav><span id="msg" role="status"></span><button id="prev">Preview</button><button id="bon" hidden>Hide banner</button><button id="rep" aria-pressed="false">Instant replay</button><button id="live" aria-pressed="false">Show line-ups</button></header><p id="upd" hidden role="status">A new version is ready. Close OBS and open it again when you’re not live.</p>
 <div id="a3" hidden><span></span><button id="a3b">Set it up</button></div>
 <dialog id="kd" aria-labelledby="kdh"><form method="dialog" class="kf"><h2 id="kdh">Real 3D avatars</h2>
 <p>Roblox only gives out 3D hair, hats and heads with a free key from your own account. You do this once.</p>
@@ -278,7 +278,7 @@ input[type=range]{padding:0;accent-color:var(--green)}
  <p id="tn" role="status"></p><div class="tg" id="tg"></div><div class="mo"><button id="tmore" hidden>Show more</button></div>
  <p class="by">Club lists from Wikidata, crests from Wikipedia, futsal logos from lnfoficial.com.br. The crests belong to the clubs.</p>
 </div>
-<div id="bn" hidden></div><div id="sk" hidden></div><div id="bd" hidden></div><div id="so" hidden></div><div id="gr" hidden></div><div id="stats" hidden></div>
+<div id="bn" hidden></div><div id="sk" hidden></div><div id="bd" hidden></div><div id="so" hidden></div><div id="gr" hidden></div><div id="stats" hidden></div><div id="th" hidden></div>
 <div id="mt" hidden>
  <section class="gset" style="margin:12px 0 18px;padding:14px 18px;background:var(--deep);border-left:4px solid var(--green);gap:14px">
    <label for="matchStats" style="font-size:22px;font-weight:700">Match league</label>
@@ -1045,7 +1045,7 @@ const preGamePanel=(()=>{
  $('#pgFull').onclick=()=>screen.requestFullscreen().catch(()=>say('Full screen is unavailable.'));
  return {open,sync};
 })();
-const TABS=[['tpg','pg'],['t1','lu'],['t3','tm'],['t2','mt'],['t4','bn'],['t5','sk'],['t6','bd'],['t8','so'],['t7','gr'],['t9','stats']];for(const[i,o]of TABS)$('#'+i).onclick=()=>{for(const[a,b]of TABS){$('#'+a).setAttribute('aria-pressed',a==i);$('#'+b).hidden=b!=o}if(o=='lu')window.IntroEditor?.returnTo();else window.IntroEditor?.leave();if(o=='pg')preGamePanel.open();else $('#pgStage').replaceChildren();if(o=='mt')match();if(o=='tm')openTeams();if(o=='bn')art('banner',o);if(o=='sk')art('skin',o);if(o=='bd')art('board',o);if(o=='so')art('sboard',o);if(o=='stats')StatsTab.open();if(o=='gr')window.GroupTab?GroupTab.open():art('groups',o);if(o!='tm'&&P.grp){P.grp=null}};
+const TABS=[['tpg','pg'],['t1','lu'],['t3','tm'],['t2','mt'],['t4','bn'],['t5','sk'],['t6','bd'],['t8','so'],['t7','gr'],['t9','stats'],['t10','th']];for(const[i,o]of TABS)$('#'+i).onclick=()=>{for(const[a,b]of TABS){$('#'+a).setAttribute('aria-pressed',a==i);$('#'+b).hidden=b!=o}if(o=='lu')window.IntroEditor?.returnTo();else window.IntroEditor?.leave();if(o=='pg')preGamePanel.open();else $('#pgStage').replaceChildren();if(o=='mt')match();if(o=='tm')openTeams();if(o=='bn')art('banner',o);if(o=='sk')art('skin',o);if(o=='bd')art('board',o);if(o=='so')art('sboard',o);if(o=='stats')StatsTab.open();if(o=='th')ThumbTab.open();if(o=='gr')window.GroupTab?GroupTab.open():art('groups',o);if(o!='tm'&&P.grp){P.grp=null}};
 /* ---- Teams tab: pick two clubs, then Update */
 const OLD=!window.Teams,OLDT='Close OBS and open it again to finish the update.';if(OLD)window.Teams={REGIONS:{},ALL:{},HOME:[],NATIONS:[],FUTSAL:[],lists:new Map,local:()=>[],online:async()=>[]};
 const P={home:null,away:null,side:'home',q:'',w:'',lg:'',show:60,list:[]};let seen=null,loading=false;
@@ -1126,4 +1126,5 @@ let s0=false;(async()=>{try{const s=await api('/state'),k=await api('/key').catc
  copy.onclick=async()=>{area.select();try{await navigator.clipboard.writeText(area.value);status.textContent='Copied'}catch{status.textContent=document.execCommand('copy')?'Copied':'Press Ctrl+C to copy'}};
 })();
 
-</script></body></html>
+</script><script src="/thumb.js"></script>
+</body></html>

@@ -671,7 +671,7 @@ local function reply(code, kind, body)
 end
 local function send_json(s) return reply(200, "json", s) end
 
-local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/kit-data1.js"] = true, ["/kit-data2.js"] = true, ["/kit-data3.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
+local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/kit-data1.js"] = true, ["/kit-data2.js"] = true, ["/kit-data3.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/thumb.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
   ["/match/data.js"] = true, ["/sw.js"] = true, ["/icon-192.png"] = true, ["/icon-512.png"] = true, ["/icon-mask.png"] = true }
 
 local function file(path)
@@ -776,21 +776,6 @@ elseif path == "/pregame" or path == "/pregame-off" then
       obs.obs_data_release(data)
       why = put_on("intro", secs)
       if not why then queue_presentation("czintro", payload) end
-    end
-    return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
-  elseif path == "/crew" then -- the referees or the media on their own, like a short line-up
-    local why = nil
-    if layer_on(REPLAY) then why = "A replay is on screen right now."
-    elseif showing == "intro" then why = "Stop the intro first."
-    elseif showing ~= nil and showing ~= "closing" then why = "Take the current graphic off first."
-    else
-      local duration, payload = body:match("^([%d%.]+)\n(.*)$")
-      local secs = tonumber(duration)
-      local data = secs and secs >= 1 and secs <= 180 and obs.obs_data_create_from_json(payload)
-      if not data then return reply(400, "json", "{}") end
-      obs.obs_data_release(data)
-      why = put_on("lineup", secs)
-      if not why then tell("czcrew", payload) end
     end
     return send_json('{"on":' .. js(showing ~= "closing" and showing or "") .. ',"why":' .. js(why) .. "}")
   elseif showing == "intro" and (path == "/show" or path == "/event") then
