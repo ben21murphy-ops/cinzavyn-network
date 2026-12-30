@@ -671,7 +671,7 @@ local function reply(code, kind, body)
 end
 local function send_json(s) return reply(200, "json", s) end
 
-local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/kit-data1.js"] = true, ["/kit-data2.js"] = true, ["/kit-data3.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/thumb.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
+local FILES = { ["/stats.js"] = true, ["/stats.css"] = true, ["/intro.js"] = true, ["/intro-editor.js"] = true, ["/intro.css"] = true, ["/theme.css"] = true, ["/kit.js"] = true, ["/kit-data1.js"] = true, ["/kit-data2.js"] = true, ["/kit-data3.js"] = true, ["/three.js"] = true, ["/flags.js"] = true, ["/poses.js"] = true, ["/avatar.js"] = true, ["/teams.js"] = true, ["/art.js"] = true, ["/face.png"] = true, ["/groups.js"] = true, ["/gtab.js"] = true, ["/stab.js"] = true, ["/thumb.js"] = true, ["/seat.js"] = true, ["/pod-shots.js"] = true, ["/board-parts.png"] = true, ["/score-parts.png"] = true, ["/score.html"] = true, ["/match/score.js"] = true, ["/replay-parts.png"] = true, ["/banner.png"] = true, ["/draco.js"] = true, ["/fzstd.js"] = true, ["/show.html"] = true,
   ["/match/data.js"] = true, ["/sw.js"] = true, ["/icon-192.png"] = true, ["/icon-512.png"] = true, ["/icon-mask.png"] = true }
 
 local function file(path)

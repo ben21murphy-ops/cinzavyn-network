@@ -322,4 +322,4 @@ function pose(hd,tex,skin,name,glove,av,cl,progress=()=>true){
 function mainColour(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,m=new Map;
  for(let i=0;i<d.length;i+=16){if(d[i+3]<200)continue;const v=[d[i],d[i+1],d[i+2]],hi=Math.max(...v),lo=Math.min(...v),w=hi<40?.5:.5+2*(hi-lo)/(hi||1),k=v.map(x=>x>>5).join(),o=m.get(k)||[0,0,0,0,0];o[0]+=w;o[1]++;v.forEach((x,j)=>o[2+j]+=x);m.set(k,o)}
  const b=[...m.values()].sort((p,q)=>q[0]-p[0])[0];return b&&'#'+b.slice(2).map(x=>Math.round(x/b[1]).toString(16).padStart(2,'0')).join('')}
-return{ready,im,shirt,pants,plain,head,player,pose,POSES,ANIMATIONS,mainColour}})();
+return{ready,im,shirt,pants,plain,head,player,pose,POSES,ANIMATIONS,mainColour,bits:{SHAPES,shape,piece,sides,smile,skinned}}})();
